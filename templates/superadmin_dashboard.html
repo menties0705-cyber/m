@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super-Admin Dashboard | Anti Gravity Core</title>
+    <style>
+        :root {
+            --bg-dark: #1a1917;
+            --bg-card: #1c2023;
+            --border: #3a382f;
+            --text-main: #eef1f2;
+            --text-muted: #98a1a4;
+            --primary: #1fc3d6;
+            --primary-glow: rgba(31, 195, 214, 0.15);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.15);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.15);
+            --warning: #f59e0b;
+            --warning-glow: rgba(245, 158, 11, 0.15);
+            --font-code: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+            --font-ui: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-display: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            padding: 2rem;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 50% -20%, rgba(31, 195, 214, 0.08), transparent 70%);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .header h1::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--primary);
+        }
+
+        .btn-action {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-action:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: #444;
+            transform: translateY(-1px);
+        }
+
+        .btn-action.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .btn-action.primary:hover {
+            background: #0e7c93;
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+
+        /* KPI Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .stat-card:hover {
+            border-color: #3b3b4f;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--border);
+        }
+
+        .stat-card.primary::after { background: var(--primary); }
+        .stat-card.success::after { background: var(--success); }
+        .stat-card.warning::after { background: var(--warning); }
+        .stat-card.danger::after { background: var(--danger); }
+
+        .stat-val {
+            font-family: var(--font-code);
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 500;
+        }
+
+        .stat-sub {
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            padding-top: 0.5rem;
+        }
+
+        .flashes {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .flashes li {
+            background: rgba(16, 185, 129, 0.08);
+            color: var(--success);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(16, 185, 129, 0.15);
+        }
+
+        /* Layout Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-title {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Chart container */
+        .chart-container {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        .chart-container canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* DSGVO Schnellzugriff Grid */
+        .quick-links-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            height: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .quick-links-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .quick-link-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .quick-link-card:hover {
+            background: rgba(31, 195, 214, 0.028);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .quick-link-title {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: #fff;
+        }
+
+        .quick-link-desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .quick-link-arrow {
+            text-align: right;
+            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+
+        /* Tables section */
+        .table-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 800px;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1rem 1.25rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+            color: var(--text-main);
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.6rem;
+            border-radius: 100px;
+            font-size: 0.72rem;
+            font-family: var(--font-code);
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+
+        .badge.success {
+            background: rgba(16, 185, 129, 0.08);
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.15);
+        }
+
+        .badge.warning {
+            background: rgba(245, 158, 11, 0.08);
+            color: var(--warning);
+            border-color: rgba(245, 158, 11, 0.15);
+        }
+
+        .badge.danger {
+            background: rgba(239, 68, 68, 0.08);
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.15);
+        }
+
+        .badge.primary {
+            background: rgba(31, 195, 214, 0.08);
+            color: var(--primary);
+            border-color: rgba(31, 195, 214, 0.15);
+        }
+
+        .btn-table {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            margin-right: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-table:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: #555;
+        }
+
+        .btn-table.primary {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-table.primary:hover {
+            background: rgba(31, 195, 214, 0.08);
+            border-color: var(--primary);
+        }
+
+        .timestamp-code {
+            font-family: var(--font-code);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    {% if session.get('master_admin') %}
+    {% include '_admin_bar.html' %}
+    {% endif %}
+
+    <div class="header">
+        <div>
+            <h1>🛡️ ANTI_GRAVITY // SUPER_ADMIN_DASHBOARD</h1>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.35rem;">Betreiber-Dashboard — Stripe &amp; DSGVO Übersicht</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <a href="/admin/payouts" class="btn-action">💳 Stripe Auszahlungen</a>
+            <a href="/logout" class="btn-action">Abmelden</a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <ul class="flashes">
+            {% for category, message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Sektion 1: KPI Cards -->
+    <div class="stats-grid">
+        <div class="stat-card primary">
+            <div class="stat-label">Buchungen heute</div>
+            <div class="stat-val">{{ bookings_today_count }}</div>
+            <div class="stat-sub">davon {{ confirmed_today }} bestätigt, {{ pending_today }} ausstehend</div>
+        </div>
+        <div class="stat-card success">
+            <div class="stat-label">Aktive Restaurants</div>
+            <div class="stat-val">{{ active_clients }}</div>
+            <div class="stat-sub">Gesamt registriert: {{ total_clients }}</div>
+        </div>
+        <div class="stat-card {% if due_soon_count > 0 %}warning{% else %}success{% endif %}">
+            <div class="stat-label">DSGVO-Ablauf bald</div>
+            <div class="stat-val">{{ due_soon_count }}</div>
+            <div class="stat-sub">
+                {% if next_deletion_date %}
+                    Nächste Löschung: {{ next_deletion_date.strftime('%d.%m.%Y') }}
+                {% else %}
+                    Nächste Löschung: Keine
+                {% endif %}
+            </div>
+        </div>
+        <div class="stat-card {% if pending_avv_count > 0 %}danger{% else %}success{% endif %}">
+            <div class="stat-label">Offene AVV</div>
+            <div class="stat-val">{{ pending_avv_count }}</div>
+            <div class="stat-sub">
+                {% if pending_avv_count == 0 %}
+                    Alle akzeptiert ✓
+                {% else %}
+                    Zustimmungen ausstehend
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sektion 2 & 4: Dashboard Grid -->
+    <div class="dashboard-grid">
+        <!-- Sektion 2: Buchungsvolumen -->
+        <div class="panel">
+            <div class="panel-title">📈 Buchungsvolumen (Letzte 30 Tage)</div>
+            <div class="chart-container">
+                <canvas id="bookingsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Sektion 4: DSGVO Schnellzugriff -->
+        <div class="panel">
+            <div class="panel-title">🛡️ DSGVO Schnellzugriff</div>
+            <div class="quick-links-grid">
+                <a href="/admin/vvt" class="quick-link-card" target="_blank">
+                    <div>
+                        <div class="quick-link-title">Verzeichnisse (VVT)</div>
+                        <div class="quick-link-desc">Verarbeitungstätigkeiten gem. Art. 30 DSGVO dokumentieren und drucken.</div>
+                    </div>
+                    <div class="quick-link-arrow">→</div>
+                </a>
+                <a href="#restaurant-instances" class="quick-link-card">
+                    <div>
+                        <div class="quick-link-title">Gast-Auskunft</div>
+                        <div class="quick-link-desc">Restaurant auswählen und das Auskunftsersuchen mandantengenau bearbeiten.</div>
+                    </div>
+                    <div class="quick-link-arrow">→</div>
+                </a>
+                <a href="#restaurant-instances" class="quick-link-card">
+                    <div>
+                        <div class="quick-link-title">AVV-Verwaltung</div>
+                        <div class="quick-link-desc">Restaurant auswählen und den zugehörigen AVV-Status oder Vertrag öffnen.</div>
+                    </div>
+                    <div class="quick-link-arrow">→</div>
+                </a>
+                <a href="/datenschutz" class="quick-link-card" target="_blank">
+                    <div>
+                        <div class="quick-link-title">Datenschutzerklärung</div>
+                        <div class="quick-link-desc">Aktuelle Datenschutzerklärung des Systems für Gäste aufrufen.</div>
+                    </div>
+                    <div class="quick-link-arrow">→</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sektion 3: Restaurant-Tabelle -->
+    <div class="table-section" id="restaurant-instances">
+        <div class="panel-title">🍽️ Restaurant-Instanzen</div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Restaurant</th>
+                        <th>Buchungen (30d)</th>
+                        <th>AVV</th>
+                        <th>Letzte E-Mail-Sync</th>
+                        <th>Retention</th>
+                        <th>Aktionen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in clients_data %}
+                    <tr>
+                        <td><strong>{{ c.name }}</strong> <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-code);">({{ c.id }})</span></td>
+                        <td>{{ c.bookings_30d }}</td>
+                        <td>
+                            {% if c.avv_accepted %}
+                                <span class="badge success">✓ {{ c.avv_accepted_at.strftime('%d.%m.%Y') if c.avv_accepted_at else 'Ja' }}</span>
+                            {% else %}
+                                <span class="badge danger">Ausstehend</span>
+                            {% endif %}
+                        </td>
+                        <td class="timestamp-code">
+                            {{ c.last_email_sync_at.strftime('%d.%m.%Y %H:%M') if c.last_email_sync_at else 'Noch nie' }}
+                        </td>
+                        <td>{{ c.booking_retention_days or 180 }} Tage</td>
+                        <td>
+                            <a href="/admin/avv/download?client={{ c.id }}" class="btn-table primary" target="_blank">AVV ansehen</a>
+                            <a href="/admin/gast-auskunft?client={{ c.id }}" class="btn-table">Auskunft</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Sektion 5: E-Mail-Verarbeitungs-Log -->
+    <div class="table-section">
+        <div class="panel-title">📜 E-Mail- &amp; Buchungsverarbeitungs-Log (Audit-Logs)</div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Zeitstempel</th>
+                        <th>Restaurant</th>
+                        <th>Aktion</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in logs_data %}
+                    <tr>
+                        <td class="timestamp-code">{{ l.created_at.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+                        <td><strong>{{ l.client_name }}</strong></td>
+                        <td style="font-family: var(--font-code); font-size: 0.8rem; color: var(--primary);">{{ l.action }}</td>
+                        <td>
+                            {% if 'fail' in l.action.lower() or 'error' in l.action.lower() or 'fail' in (l.details or '').lower() or 'error' in (l.details or '').lower() %}
+                                <span class="badge danger">Fehler</span>
+                            {% elif 'cancel' in l.action.lower() or 'cancel' in (l.details or '').lower() %}
+                                <span class="badge warning">Storniert</span>
+                            {% else %}
+                                <span class="badge success">Erfolgreich</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not logs_data %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 2rem;">Keine Log-Einträge vorhanden.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script nonce="{{ nonce }}">
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('bookingsChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#1fc3d6';
+            const labels = {{ chart_labels | tojson }};
+            const values = {{ chart_data | tojson }}.map(value => Number(value) || 0);
+
+            function drawBookingsChart() {
+                const container = canvas.parentElement;
+                const width = Math.max(320, Math.floor(container.clientWidth || 640));
+                const height = Math.max(220, Math.floor(container.clientHeight || 280));
+                const ratio = window.devicePixelRatio || 1;
+                canvas.width = Math.floor(width * ratio);
+                canvas.height = Math.floor(height * ratio);
+                canvas.style.width = `${width}px`;
+                canvas.style.height = `${height}px`;
+                ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+                ctx.clearRect(0, 0, width, height);
+
+                const padding = { top: 20, right: 20, bottom: 34, left: 38 };
+                const chartWidth = width - padding.left - padding.right;
+                const chartHeight = height - padding.top - padding.bottom;
+                const maxValue = Math.max(1, ...values);
+                const steps = Math.min(5, Math.max(2, maxValue));
+
+                ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+                ctx.lineWidth = 1;
+
+                for (let step = 0; step <= steps; step += 1) {
+                    const y = padding.top + chartHeight - (chartHeight * step / steps);
+                    const label = Math.round(maxValue * step / steps);
+                    ctx.beginPath();
+                    ctx.moveTo(padding.left, y);
+                    ctx.lineTo(width - padding.right, y);
+                    ctx.stroke();
+                    ctx.fillText(String(label), 8, y + 3);
+                }
+
+                if (!values.length) {
+                    ctx.fillStyle = '#9ca3af';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Noch keine Buchungsdaten vorhanden', width / 2, height / 2);
+                    ctx.textAlign = 'left';
+                    return;
+                }
+
+                const points = values.map((value, index) => {
+                    const x = padding.left + (values.length === 1 ? chartWidth / 2 : chartWidth * index / (values.length - 1));
+                    const y = padding.top + chartHeight - (chartHeight * value / maxValue);
+                    return { x, y, value, label: labels[index] || '' };
+                });
+
+                ctx.beginPath();
+                points.forEach((point, index) => {
+                    if (index === 0) ctx.moveTo(point.x, point.y);
+                    else ctx.lineTo(point.x, point.y);
+                });
+                ctx.strokeStyle = primaryColor;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                const gradient = ctx.createLinearGradient(0, padding.top, 0, height - padding.bottom);
+                gradient.addColorStop(0, 'rgba(31, 195, 214,0.18)');
+                gradient.addColorStop(1, 'rgba(31, 195, 214,0.01)');
+                ctx.lineTo(points[points.length - 1].x, height - padding.bottom);
+                ctx.lineTo(points[0].x, height - padding.bottom);
+                ctx.closePath();
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                ctx.fillStyle = primaryColor;
+                points.forEach(point => {
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.fillStyle = '#9ca3af';
+                ctx.textAlign = 'center';
+                const labelIndexes = new Set([0, Math.floor((labels.length - 1) / 2), labels.length - 1]);
+                labelIndexes.forEach(index => {
+                    if (index >= 0 && points[index]) {
+                        ctx.fillText(String(points[index].label).slice(0, 8), points[index].x, height - 10);
+                    }
+                });
+                ctx.textAlign = 'left';
+            }
+
+            drawBookingsChart();
+            window.addEventListener('resize', drawBookingsChart);
+        });
+    </script>
+</body>
+</html>

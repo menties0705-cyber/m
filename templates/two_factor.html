@@ -1,0 +1,58 @@
+{% extends "_auth_layout.html" %}
+{% block title %}{{ 'Sicherheitsprüfung' if locale == 'de' else 'Security check' }} | SmartBooking{% endblock %}
+{% block content %}
+{% if setup %}
+<h1>{{ 'Admin-Zugang absichern' if locale == 'de' else 'Secure admin access' }}</h1>
+<p class="lead">{{ 'Scannen Sie den QR-Code mit Ihrer Authenticator-App. Bestätigen Sie danach den Code aus Ihrer hinterlegten Admin-E-Mail und den sechsstelligen Authenticator-Code.' if locale == 'de' else 'Scan the QR code with your authenticator app. Then confirm the code sent to your registered admin email and the six-digit authenticator code.' }}</p>
+<img class="qr" src="{{ qr_data }}" alt="Authenticator QR code">
+<p class="hint">{{ 'Manueller Schlüssel:' if locale == 'de' else 'Manual key:' }}</p><div class="secret">{{ manual_secret }}</div>
+
+{% if dev_code %}
+<div class="info-note">
+    <strong>[DEVELOPMENT Fallback] E-Mail-Bestätigungscode:</strong><br>
+    <code>{{ dev_code }}</code>
+</div>
+{% endif %}
+
+<form method="POST" class="form-section">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="locale" value="{{ locale }}">
+    <div class="field"><label for="enrollment_code">{{ 'Code aus der Admin-E-Mail' if locale == 'de' else 'Code from admin email' }}</label><input id="enrollment_code" name="enrollment_code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" required></div>
+    <div class="field"><label for="code">Authenticator code</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div>
+    <button class="btn" type="submit">{{ '2FA aktivieren' if locale == 'de' else 'Enable 2FA' }}</button>
+</form>
+{% else %}
+<h1>{{ 'Zwei-Faktor-Anmeldung' if locale == 'de' else 'Two-factor sign-in' }}</h1>
+<p class="lead">{{ 'Geben Sie den aktuellen sechsstelligen Code Ihrer Authenticator-App ein.' if locale == 'de' else 'Enter the current six-digit code from your authenticator app.' }}</p>
+
+{% if dev_emergency_code %}
+<div class="info-note">
+    <strong>[DEVELOPMENT Fallback] Notfallcode:</strong><br>
+    <code>{{ dev_emergency_code }}</code>
+</div>
+{% endif %}
+
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="locale" value="{{ locale }}">
+    <input type="hidden" name="method" value="totp">
+    <div class="field"><label for="code">Authenticator-Code</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div>
+    <button class="btn" type="submit">{{ 'Sicher anmelden' if locale == 'de' else 'Sign in securely' }}</button>
+</form>
+{% if emergency_sent %}
+<form method="POST" class="form-section">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="locale" value="{{ locale }}">
+    <input type="hidden" name="method" value="email">
+    <div class="field"><label for="email_code">{{ 'Notfallcode aus der E-Mail' if locale == 'de' else 'Emergency code from email' }}</label><input id="email_code" name="code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" required></div>
+    <button class="btn secondary" type="submit">{{ 'Notfallcode verwenden' if locale == 'de' else 'Use emergency code' }}</button>
+</form>
+{% else %}
+<form method="POST" action="/2fa/notfallcode" class="form-section">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="locale" value="{{ locale }}">
+    <button class="btn secondary" type="submit">{{ 'Notfallcode per E-Mail senden' if locale == 'de' else 'Email an emergency code' }}</button>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}

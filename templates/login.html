@@ -1,0 +1,35 @@
+{% extends "_auth_layout.html" %}
+{% block title %}{{ 'Anmelden' if locale == 'de' else 'Sign in' }} | SmartBooking{% endblock %}
+{% block content %}
+<span class="eyebrow">{{ 'Willkommen zurück' if locale == 'de' else 'Welcome back' }}</span>
+<h1>{{ 'Anmelden' if locale == 'de' else 'Sign in' }}</h1>
+<p class="lead">{{ 'Melden Sie sich mit der E-Mail-Adresse Ihres SmartBooking-Kontos an.' if locale == 'de' else 'Sign in with the email address of your SmartBooking account.' }}</p>
+
+<form method="POST" action="{{ url_for('login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="locale" value="{{ locale }}">
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+    <div class="field">
+        <label for="email">{{ 'E-Mail-Adresse' if locale == 'de' else 'Email address' }}</label>
+        <input id="email" type="email" name="email" value="{{ email_value|default('') }}" placeholder="{{ 'ihre@email.de' if locale == 'de' else 'you@example.com' }}" autocomplete="username" autofocus required>
+    </div>
+
+    <div class="field">
+        <label for="password">{{ 'Passwort' if locale == 'de' else 'Password' }}</label>
+        <div class="input-with-action">
+            <input id="password" type="password" name="password" autocomplete="current-password" required>
+            <button class="input-action" type="button" data-password-toggle="password" data-show-label="{{ 'Anzeigen' if locale == 'de' else 'Show' }}" data-hide-label="{{ 'Verbergen' if locale == 'de' else 'Hide' }}" aria-label="{{ 'Passwort anzeigen' if locale == 'de' else 'Show password' }}" aria-controls="password" aria-pressed="false">{{ 'Anzeigen' if locale == 'de' else 'Show' }}</button>
+        </div>
+    </div>
+
+    <div class="form-meta">
+        <a class="text-link" href="{{ url_for('forgot_password', lang=locale) }}">{{ 'Passwort vergessen?' if locale == 'de' else 'Forgot password?' }}</a>
+    </div>
+
+    <button class="button" type="submit">{{ 'Sicher anmelden' if locale == 'de' else 'Sign in securely' }}</button>
+</form>
+
+<div class="auth-divider">{{ 'Noch kein Konto?' if locale == 'de' else 'No account yet?' }}</div>
+<a class="button button-secondary" href="{{ url_for('start_trial', lang=locale) }}">{{ 'SmartBooking starten' if locale == 'de' else 'Start SmartBooking' }}</a>
+{% endblock %}

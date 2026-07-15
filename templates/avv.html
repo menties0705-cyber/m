@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auftragsverarbeitungsvertrag (AVV) | SmartBooking</title>
+    <style>
+        :root {
+            --bg-gradient: #eef1f2;
+            --card-bg: #ffffff;
+            --text-color: #29261b;
+            --text-muted: #6e6a5e;
+            --accent-color: #1fc3d6;
+            --accent-hover: #0e7c93;
+            --border-color: #e7e3d8;
+            --success-color: #10b981;
+            --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-title: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            color: var(--text-color);
+            background: #f3f4f6;
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1fc3d6 0%, #0e7c93 100%);
+            color: #ffffff;
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-family: var(--font-title);
+            font-size: 1.85rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 2.5rem 2rem;
+        }
+
+        .alert-box {
+            background-color: #eff6ff;
+            border-left: 4px solid var(--accent-color);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            color: #1e3a8a;
+        }
+
+        .avv-meta {
+            margin-bottom: 2.5rem;
+            background-color: #f9fafb;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .avv-meta h3 {
+            font-family: var(--font-title);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-color);
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .meta-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .meta-block strong {
+            display: block;
+            margin-bottom: 0.25rem;
+            color: var(--text-muted);
+        }
+
+        .contract-text {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            max-height: 400px;
+            overflow-y: scroll;
+            background-color: #fafbfc;
+            margin-bottom: 2.5rem;
+            font-size: 0.88rem;
+            color: #374151;
+        }
+
+        .contract-text h2 {
+            font-family: var(--font-title);
+            font-size: 1.1rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .contract-text h2:first-of-type {
+            margin-top: 0;
+        }
+
+        .contract-text p {
+            margin-bottom: 1rem;
+        }
+
+        .contract-text ul {
+            margin-bottom: 1rem;
+            padding-left: 1.25rem;
+        }
+
+        .contract-text li {
+            margin-bottom: 0.25rem;
+        }
+
+        .agreement-form {
+            background-color: #f9fafb;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .checkbox-container input {
+            margin-top: 0.25rem;
+            width: 1.2rem;
+            height: 1.2rem;
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 6px;
+            font-family: var(--font-ui);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-align: center;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .accepted-badge {
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .footer-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+            font-size: 0.88rem;
+        }
+
+        .footer-actions a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer-actions a:hover {
+            text-decoration: underline;
+        }
+
+        .signature-block {
+            display: none;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                font-size: 10pt;
+            }
+
+            .container {
+                border: none !important;
+                box-shadow: none !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+
+            .header {
+                background: none !important;
+                color: #000000 !important;
+                border-bottom: 2px solid #000000;
+                padding: 1.5rem 0 !important;
+                text-align: left;
+            }
+
+            .header h1 {
+                font-size: 1.6rem !important;
+            }
+
+            .header p {
+                opacity: 1 !important;
+                color: #333 !important;
+            }
+
+            .content {
+                padding: 1.5rem 0 !important;
+            }
+
+            .alert-box, 
+            .agreement-form, 
+            .footer-actions {
+                display: none !important;
+            }
+
+            .contract-text {
+                max-height: none !important;
+                overflow-y: visible !important;
+                border: none !important;
+                padding: 0 !important;
+                background-color: transparent !important;
+            }
+
+            .contract-text h2 {
+                page-break-after: avoid;
+            }
+
+            .avv-meta {
+                background: none !important;
+                border: 1px solid #000000 !important;
+                margin-bottom: 1.5rem !important;
+            }
+
+            .signature-block {
+                display: block !important;
+                margin-top: 3rem;
+                page-break-inside: avoid;
+            }
+
+            .signature-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+                margin-top: 1.5rem;
+            }
+
+            .signature-card {
+                border-top: 1px solid #000000;
+                padding-top: 0.5rem;
+            }
+
+            .signature-card h4 {
+                font-weight: bold;
+                margin-bottom: 0.25rem;
+            }
+
+            .signature-card p {
+                font-size: 9pt;
+                color: #333333;
+                margin-bottom: 0.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Vertrag über die Auftragsverarbeitung (AVV)</h1>
+            <p>Gemäß Art. 28 Abs. 3 Datenschutz-Grundverordnung (DSGVO)</p>
+        </div>
+
+        <div class="content">
+            {% if not download_mode %}
+                <div class="alert-box">
+                    <strong>Hinweis zur Vertragserfüllung:</strong> Bitte lesen Sie den Auftragsverarbeitungsvertrag sorgfältig durch. Vor der Nutzung Ihres SmartBooking-Dashboards müssen Sie diesem rechtsverbindlich zustimmen.
+                </div>
+            {% endif %}
+
+            <div class="avv-meta">
+                <h3>Vertragspartner</h3>
+                <div class="meta-grid">
+                    <div class="meta-block">
+                        <strong>Auftraggeber (Kunde):</strong>
+                        {{ client.company_name }}<br>
+                        Kundennummer: {{ client.id }}
+                    </div>
+                    <div class="meta-block">
+                        <strong>Auftragnehmer (Dienstleister):</strong>
+                        {{ legal_business_name or '[LEGAL_BUSINESS_NAME]' }}<br>
+                        Anschrift: {{ legal_address or '[LEGAL_ADDRESS]' }}<br>
+                        E-Mail: {{ legal_email or '[LEGAL_EMAIL]' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="contract-text">
+                <h2>Präambel</h2>
+                <p>Dieser Vertrag über die Auftragsverarbeitung (nachfolgend „AVV“) konkretisiert die datenschutzrechtlichen Verpflichtungen der Vertragsparteien, die sich aus der Erbringung von SaaS-Dienstleistungen durch den Auftragnehmer (SmartBooking) für den Auftraggeber ergeben. Dieser Vertrag findet Anwendung auf alle Tätigkeiten, bei denen Mitarbeiter des Auftragnehmers oder durch diesen beauftragte Dritte personenbezogene Daten des Auftraggebers verarbeiten.</p>
+
+                <h2>§ 1 Gegenstand, Dauer und Spezifikation der Verarbeitung</h2>
+                <p>1. Gegenstand und Zweck der Verarbeitung ist die Bereitstellung, Wartung, Supportleistung und technische Absicherung des SmartBooking-Dienstes zur Verarbeitung von Reservierungen, zur Organisation des Restaurantbetriebs, zur Kommunikation mit Gästen sowie zur Fehleranalyse.</p>
+                <p>2. Die Dauer dieses Vertrags entspricht der Laufzeit des zwischen den Parteien geschlossenen Hauptvertrags (SaaS-Nutzungsvertrag).</p>
+                <p>3. Kategorien betroffener Personen: Gäste des Auftraggebers, Mitarbeiter des Auftraggebers und Restaurantbetreiber.</p>
+                <p>4. Datenarten: Kontakt- und Reservierungsdaten, Nachrichteninhalte, Änderungs- und Absageinformationen, technische Protokolle, Zugangsdaten des Betreiberkontos sowie Postfach-Zugangsdaten des Auftraggebers, soweit diese zur Verarbeitung von Reservierungsnachrichten erforderlich sind und verschlüsselt gespeichert werden.</p>
+                <p>5. Art der Verarbeitung: Speichern, Anzeigen, Ändern, Löschen, Exportieren, Protokollieren, Sichern, Wiederherstellen und Auswerten zur Fehleranalyse.</p>
+
+                <h2>§ 2 Weisungsgebundenheit</h2>
+                <p>1. Der Auftragnehmer verarbeitet personenbezogene Daten ausschließlich auf dokumentierte Weisung des Auftraggebers. Dies umfasst auch die Übermittlung personenbezogener Daten an ein Drittland oder eine internationale Organisation.</p>
+                <p>2. Die Weisungen des Auftraggebers sind grundsätzlich im Hauptvertrag geregelt. Sie können vom Auftraggeber nachträglich in Textform präzisiert oder geändert werden. Der Auftragnehmer informiert den Auftraggeber unverzüglich, wenn er der Ansicht ist, dass eine Weisung gegen anwendbares Datenschutzrecht verstößt.</p>
+
+                <h2>§ 3 Vertraulichkeit des Personals</h2>
+                <p>Der Auftragnehmer stellt sicher, dass sich die zur Verarbeitung der personenbezogenen Daten befugten Personen zur Vertraulichkeit verpflichtet haben oder einer angemessenen gesetzlichen Verschwiegenheitspflicht unterliegen.</p>
+
+                <h2>§ 4 Datensicherheit (Art. 32 DSGVO)</h2>
+                <p>1. Der Auftragnehmer trifft alle nach Art. 32 DSGVO erforderlichen technisch-organisatorischen Maßnahmen (TOMs). Ein angemessenes Schutzniveau wird insbesondere durch folgende Maßnahmen gewährleistet:</p>
+                <ul>
+                    <li>Verschlüsselung personenbezogener Daten (u. a. gastbezogene E-Mail-Adressen und Zugangsdaten mittels kryptografisch sicherer Schlüssel).</li>
+                    <li>Sicherstellung der Vertraulichkeit, Integrität, Verfügbarkeit und Belastbarkeit der Systeme im laufenden Betrieb.</li>
+                    <li>Verwendung sicherer Protokolle (HTTPS, SSL/TLS) für den Datenzugriff und die E-Mail-Synchronisation.</li>
+                    <li>Zugriffskontrollsysteme zur Beschränkung der Datenzugriffe auf berechtigte Mitarbeiter.</li>
+                </ul>
+                <p>2. Die getroffenen technischen und organisatorischen Maßnahmen können im Zuge der technischen Weiterentwicklung angepasst werden. Wesentliche Änderungen, die das Schutzniveau verringern könnten, bedürfen der vorherigen Absprache.</p>
+
+                <h2>§ 5 Unterauftragsverhältnisse (Subunternehmer)</h2>
+                <p>1. Der Auftraggeber erteilt dem Auftragnehmer die allgemeine Genehmigung, weitere Auftragsverarbeiter (Unterauftragsverarbeiter) einzubeziehen. Als Unterauftragnehmer können je nach Einrichtung insbesondere Hosting-, Infrastruktur-, E-Mail-, Support- oder Zahlungsdienstleister für Betreiberabrechnungen beteiligt sein. Der Auftragnehmer wird den Auftraggeber über jede beabsichtigte Änderung bezüglich der Hinzuziehung oder Ersetzung von Unterauftragsverarbeitern informieren, wodurch der Auftraggeber die Möglichkeit erhält, Einspruch zu erheben.</p>
+                <p>2. Dem Unterauftragsverarbeiter müssen dieselben datenschutzrechtlichen Verpflichtungen auferlegt werden, die in diesem Vertrag festgelegt sind.</p>
+
+                <h2>§ 6 Unterstützungspflichten des Auftragnehmers</h2>
+                <p>1. Der Auftragnehmer unterstützt den Auftraggeber nach Möglichkeit mit geeigneten technischen und organisatorischen Maßnahmen bei der Erfüllung von dessen Pflicht zur Beantwortung von Anträgen auf Wahrnehmung von Betroffenenrechten gemäß Kapitel III der DSGVO.</p>
+                <p>2. Der Auftragnehmer unterstützt den Auftraggeber bei der Einhaltung der in den Artikeln 32 bis 36 DSGVO genannten Pflichten (Sicherheit der Verarbeitung, Meldung von Datenschutzverletzungen, Datenschutz-Folgenabschätzung) unter Berücksichtigung der Art der Verarbeitung und der ihm zur Verfügung stehenden Informationen.</p>
+
+                <h2>§ 7 Löschung und Rückgabe nach Vertragsende</h2>
+                <p>Nach Abschluss der Erbringung der Verarbeitungsleistungen löscht oder gibt der Auftragnehmer alle personenbezogenen Daten nach Wahl des Auftraggebers zurück und löscht die vorhandenen Kopien, es sei denn, nach dem Unionsrecht oder dem Recht der Mitgliedstaaten besteht eine Verpflichtung zur Speicherung der Daten.</p>
+
+                <h2>§ 8 Kontrollrechte (Audits)</h2>
+                <p>Der Auftragnehmer stellt dem Auftraggeber alle erforderlichen Informationen zum Nachweis der Einhaltung der in Art. 28 DSGVO niedergelegten Pflichten zur Verfügung und ermöglicht Überprüfungen – einschließlich Inspektionen –, die vom Auftraggeber oder einem anderen von diesem beauftragten Prüfer durchgeführt werden, und trägt zu diesen bei.</p>
+
+                <h2>§ 9 Schlussbestimmungen</h2>
+                <p>Sollten einzelne Bestimmungen dieses Vertrags unwirksam sein oder werden, berührt dies die Wirksamkeit der übrigen Bestimmungen nicht. Dieser Vertrag unterliegt deutschem Recht.</p>
+            </div>
+
+            {% if download_mode %}
+                <!-- Download mode just displays the sign info at the bottom -->
+                <div class="signature-block" style="display: block;">
+                    <h3>Vertragsschluss und Dokumentation</h3>
+                    <div class="signature-grid">
+                        <div class="signature-card">
+                            <h4>Auftraggeber (Kunde)</h4>
+                            <p><strong>Firma:</strong> {{ client.company_name }}</p>
+                            {% if client.avv_accepted %}
+                                <p><strong>Status:</strong> Elektronisch vereinbart</p>
+                                <p><strong>Datum:</strong> {{ client.avv_accepted_at.strftime('%d.%m.%Y um %H:%M:%S') }} Uhr</p>
+                                <p><strong>Version:</strong> {{ client.avv_version }}</p>
+                            {% else %}
+                                <p><strong>Status:</strong> Nicht unterzeichnet (Entwurf)</p>
+                                <p><strong>Datum:</strong> —</p>
+                            {% endif %}
+                        </div>
+                        <div class="signature-card">
+                            <h4>Auftragnehmer (SmartBooking)</h4>
+                            <p><strong>Firma:</strong> {{ legal_business_name }}</p>
+                            <p><strong>Status:</strong> Freigegeben durch Systemleitung</p>
+                            {% if client.avv_accepted %}
+                                <p><strong>Datum:</strong> Systemseitig am {{ client.avv_accepted_at.strftime('%d.%m.%Y') }}</p>
+                            {% else %}
+                                <p><strong>Datum:</strong> Systemseitig freigegeben</p>
+                            {% endif %}
+                            <p><strong>Version:</strong> 2026-06</p>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Interactive screen -->
+                {% if client.avv_accepted %}
+                    <div class="accepted-badge">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                        Sie haben diesen Vertrag am {{ client.avv_accepted_at.strftime('%d.%m.%Y um %H:%M') }} Uhr verbindlich akzeptiert (Version: {{ client.avv_version }}).
+                    </div>
+                    
+                    <a href="{{ url_for('terminal') }}" class="btn-submit" style="text-decoration: none;">
+                        Weiter zum Dashboard
+                    </a>
+                {% else %}
+                    <form action="{{ url_for('admin_avv') }}" method="POST" class="agreement-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                        <label class="checkbox-container">
+                            <input type="checkbox" name="accept_avv" id="accept_avv" required>
+                            <span>Ich akzeptiere den Auftragsverarbeitungsvertrag (AVV) verbindlich im Namen von <strong>{{ client.company_name }}</strong>.</span>
+                        </label>
+                        <button type="submit" class="btn-submit">
+                            Verbindlich zustimmen
+                        </button>
+                    </form>
+                {% endif %}
+
+                <div class="footer-actions">
+                    <a href="{{ url_for('admin_avv_download') }}" target="_blank">
+                        🖨️ Druckfertige Version anzeigen / PDF generieren
+                    </a>
+                    {% if client.avv_accepted %}
+                        <span style="color: var(--success-color); font-weight: 500;">✓ Aktiv geschaltet</span>
+                    {% else %}
+                        <span style="color: var(--text-muted);">Zustimmung ausstehend</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+</html>

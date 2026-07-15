@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBooking – KI-Reservierungssystem für Restaurants</title>
+    <meta name="description" content="Reservierungssoftware für Restaurants: Anfragen per E-Mail automatisch bearbeiten, Tische verwalten und Buchungen im lokalen Kalender organisieren. Mit Online-Buchungswidget und lokaler Datenverarbeitung.">
+    <meta name="keywords" content="Reservierungssystem Restaurant, Tischreservierung Software, Online Reservierungssystem Gastronomie, Buchungssystem Restaurant, Reservierungssoftware Gastronomie, KI Reservierungssystem, Reservierung automatisieren, automatische Reservierungsbestätigung, Tischplan Software, Reservierungsbuch digital, No-Show reduzieren">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="SmartBooking">
+    <meta name="theme-color" content="#14171a">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="de_DE">
+    <meta property="og:site_name" content="SmartBooking">
+    <meta property="og:title" content="SmartBooking – KI-Reservierungssystem für Restaurants">
+    <meta property="og:description" content="Reservierungsanfragen per E-Mail bearbeiten, Tische verwalten und Buchungen lokal organisieren.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SmartBooking – KI-Reservierungssystem">
+    <meta name="twitter:description" content="Reservierungen per E-Mail automatisch bearbeiten – entwickelt für Restaurants.">
+    <style>
+        :root {
+            --bg: #14171a;
+            --surface: #1c2023;
+            --surface-card: #242a2d;
+            --border: rgba(228, 233, 235, 0.10);
+            --text: #eef1f2;
+            --text-dim: #98a1a4;
+            --accent: #1fc3d6;
+            --accent-2: #5bdcec;
+            --accent-ink: #04252e;
+            --accent-gradient: linear-gradient(135deg, #1fc3d6, #0e7c93);
+            --accent-glow: rgba(31, 195, 214, 0.5);
+            --font-h: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+            --font-b: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --error: #ef4444;
+            --success: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg); color: var(--text); font-family: var(--font-b); line-height: 1.6; overflow-x: hidden; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; }
+
+        /* NAVBAR */
+        nav { padding: 2rem 0; display: flex; justify-content: space-between; align-items: center; position: absolute; left: 2rem; right: 2rem; width: auto; top: 0; z-index: 100; }
+        .logo { font-family: var(--font-h); font-size: 1.6rem; font-weight: 500; text-decoration: none; color: #fff; letter-spacing: 0; }
+        .logo span { color: var(--accent); background: linear-gradient(120deg, #5bdcec, #1fc3d6); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-links { display: flex; gap: 2.5rem; align-items: center; }
+        .nav-link { color: var(--text-dim); text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: 0.2s; }
+        .nav-link:hover { color: #fff; }
+
+        /* HERO */
+        .hero { padding: 14rem 0 10rem; text-align: center; position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; top: -10%; left: 50%; transform: translateX(-50%); width: min(700px, 100vw); height: min(700px, 100vw); background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%); filter: blur(120px); opacity: 0.15; z-index: -1; }
+        .page-alert { max-width: 720px; margin: 8rem auto -7rem; padding: 1rem 1.25rem; border: 1px solid rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); color: #fecaca; border-radius: 12px; text-align: center; font-weight: 600; }
+        
+        h1 { font-family: var(--font-h); font-size: 5rem; font-weight: 500; line-height: 1.05; letter-spacing: 0; margin-bottom: 2rem; }
+        .hero p { font-size: 1.3rem; color: var(--text-dim); max-width: 750px; margin: 0 auto 3.5rem; }
+
+        .cta-group { display: flex; gap: 1.5rem; justify-content: center; align-items: center; }
+        .btn { display: inline-block; padding: 1.25rem 3rem; border-radius: 100px; font-weight: 500; text-decoration: none; font-size: 1.15rem; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; border: none; }
+        .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 15px 35px rgba(31, 195, 214, 0.35); }
+        .btn-primary:hover { transform: translateY(-5px); box-shadow: 0 20px 45px rgba(31, 195, 214, 0.45); }
+        .btn-secondary { background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--border); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.1); transform: translateY(-5px); }
+
+        .trust-line { margin-top: 4.5rem; color: var(--text-dim); font-size: 0.9rem; font-weight: 600; display: flex; justify-content: center; gap: 2rem; }
+
+        /* FEATURES */
+        .features { padding: 10rem 0; }
+        .section-tag { color: var(--accent); font-weight: 500; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2.5px; display: block; margin-bottom: 1.25rem; }
+        .section-title { font-family: var(--font-h); font-size: 3.5rem; font-weight: 500; margin-bottom: 5rem; letter-spacing: 0; }
+
+        .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+        .feature-card { background: var(--surface-card); border: 1px solid var(--border); padding: 3.5rem 2.5rem; border-radius: 40px; transition: 0.4s; }
+        .feature-card:hover { border-color: var(--accent); transform: translateY(-12px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .feature-icon { font-size: 3rem; margin-bottom: 2rem; display: block; }
+        .feature-card h3 { font-family: var(--font-h); font-size: 1.6rem; font-weight: 500; margin-bottom: 1.25rem; }
+        .feature-card p { color: var(--text-dim); font-size: 1.05rem; }
+
+        /* PREVIEW */
+        .preview { padding: 10rem 0; background: linear-gradient(to bottom, transparent, rgba(31, 195, 214,0.02), transparent); }
+        .preview-box { background: var(--surface); border: 1px solid var(--border); border-radius: 48px; padding: 1.25rem; box-shadow: 0 50px 120px rgba(0,0,0,0.6); overflow: hidden; }
+        .preview-inner { background: var(--bg); border-radius: 36px; border: 1px solid var(--border); padding: 5rem; text-align: left; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+
+        .preview-text h2 { font-family: var(--font-h); font-size: 3rem; font-weight: 500; margin-bottom: 2rem; letter-spacing: 0; }
+        .preview-list { list-style: none; }
+        .preview-list li { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.5rem; font-weight: 600; color: var(--text-dim); font-size: 1.1rem; }
+        .preview-list li::before { content: '✓'; color: var(--accent); font-weight: 900; background: rgba(31, 195, 214, 0.1); width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 0.7rem; }
+
+        /* PRICING */
+        .pricing { padding: 10rem 0; text-align: center; }
+        .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 5rem; }
+        .price-card { background: var(--surface-card); border: 1px solid var(--border); padding: 5rem 2.5rem; border-radius: 48px; position: relative; transition: 0.3s; }
+        .price-card:hover { border-color: rgba(255,255,255,0.15); }
+        .price-card.featured { border-color: var(--accent); background: linear-gradient(155deg, var(--surface-card) 0%, rgba(31, 195, 214,0.07) 100%); }
+        .price-card.featured::after { content: 'EMPFEHLUNG'; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); font-size: 0.75rem; font-weight: 900; padding: 0.6rem 1.4rem; border-radius: 100px; letter-spacing: 1px; }
+
+        .price-tag { font-family: var(--font-h); font-size: 4.5rem; font-weight: 500; margin: 2rem 0; letter-spacing: 0; }
+        .price-tag span { font-size: 1.25rem; color: var(--text-dim); font-weight: 400; letter-spacing: 0; }
+        .price-list { list-style: none; margin-bottom: 3.5rem; text-align: left; }
+        .price-list li { margin-bottom: 1.2rem; color: var(--text-dim); font-size: 1rem; display: flex; align-items: center; gap: 1rem; }
+        .price-list li::before { content: '→'; color: var(--accent); font-weight: 900; }
+
+        footer { padding: 6rem 0; border-top: 1px solid var(--border); text-align: center; color: var(--text-dim); font-size: 1rem; }
+
+        /* ADMIN TOOLBAR */
+        .admin-test-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: #ff4757;
+            color: #fff;
+            padding: 0.75rem 2rem;
+            z-index: 9999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(255, 71, 87, 0.3);
+            font-family: var(--font-h);
+        }
+        .admin-test-bar .btns { display: flex; gap: 1rem; }
+        .admin-test-bar a {
+            background: #fff;
+            color: #ff4757;
+            text-decoration: none;
+            padding: 0.4rem 1.2rem;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .admin-test-bar a:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        
+        body.admin-active { padding-top: 3.5rem; }
+
+        @media (max-width: 900px) {
+            .hero { padding: 10rem 0 6rem; }
+            h1 { font-size: 3.4rem; }
+            .hero p { font-size: 1.1rem; }
+            .feature-grid,
+            .price-grid,
+            .preview-inner {
+                grid-template-columns: 1fr;
+            }
+            .preview-inner { gap: 3rem; padding: 3rem; }
+            .section-title { font-size: 2.6rem; margin-bottom: 3rem; }
+        }
+
+        @media (max-width: 640px) {
+            .container { padding: 0 1.25rem; }
+            nav { left: 1.25rem; right: 1.25rem; padding: 1.25rem 0; }
+            .nav-links { gap: 0.75rem; }
+            .nav-links .nav-link:not(.btn) { display: none; }
+            .nav-link.btn { padding: 0.55rem 1rem !important; font-size: 0.9rem !important; }
+            .hero { padding: 7rem 0 2.5rem; }
+            h1 { font-size: 2.65rem; line-height: 1.12; }
+            .hero p { font-size: 1rem; margin-bottom: 2rem; }
+            .cta-group { flex-direction: column; align-items: stretch; }
+            .btn { width: 100%; text-align: center; padding: 1rem 1.25rem; }
+            .trust-line,
+            .hero > div[style*="display: flex"] {
+                gap: 1rem !important;
+                align-items: center;
+            }
+            .features { padding: 3rem 0 5rem; }
+            .preview,
+            .pricing { padding: 5rem 0; }
+            .feature-card,
+            .price-card { padding: 2rem 1.25rem; border-radius: 20px; }
+            .preview-box { border-radius: 24px; padding: 0.75rem; }
+            .preview-inner { border-radius: 18px; padding: 2rem 1.25rem; }
+            .section-title,
+            .preview-text h2 { font-size: 2rem; }
+            .price-tag { font-size: 3rem; }
+            footer { padding: 3rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <nav>
+            <a href="/" class="logo">Smart<span>Booking</span></a>
+            <div class="nav-links">
+                <a href="#features" class="nav-link">Vorteile</a>
+                <a href="#pricing" class="nav-link">Preise</a>
+                <a href="/login" class="nav-link btn btn-secondary" style="padding: 0.7rem 1.8rem; border-radius: 12px; font-size: 0.95rem;">Login</a>
+            </div>
+        </nav>
+
+        {% if error %}
+        <div class="page-alert" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <section class="hero">
+            <span style="color: var(--accent); font-weight: 500; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2.5px; display: block; margin-bottom: 1rem;">KI-Reservierungsassistent</span>
+            <h1>Keine Gästeanfrage<br>mehr verpassen.</h1>
+            <p>Liest E-Mails, erkennt Reservierungen und antwortet automatisch — rund um die Uhr.</p>
+            
+            <div class="cta-group" style="margin-bottom: 2rem;">
+                <a href="{{ url_for('start_trial', start='trial') }}" class="btn btn-primary" style="padding: 1.25rem 2.5rem; font-weight: 500;">14 Tage kostenlos testen</a>
+                <a href="{{ url_for('start_trial', start='paid', plan='plus') }}" class="btn btn-secondary" style="padding: 1.25rem 2.5rem; font-weight: 500;">Sofort Abo starten</a>
+            </div>
+
+            <!-- Trust Badges -->
+            <div style="display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; margin-bottom: 4rem;">
+                <div style="display: flex; align-items: center; gap: 0.6rem; font-size: 1rem; font-weight: 500; color: #fff;">
+                    <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--success); font-size: 0.75rem; font-weight: bold;">✓</span>
+                    <span>5 Min. Setup</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.6rem; font-size: 1rem; font-weight: 500; color: #fff;">
+                    <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--success); font-size: 0.75rem; font-weight: bold;">✓</span>
+                    <span>Monatlich kündbar</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.6rem; font-size: 1rem; font-weight: 500; color: #fff;">
+                    <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--success); font-size: 0.75rem; font-weight: bold;">✓</span>
+                    <span>Lokale Datenverarbeitung</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="features">
+            <span class="section-tag">Das System</span>
+            <h2 class="section-title">Ihr Betrieb auf Autopilot.</h2>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <span class="feature-icon">🤖</span>
+                    <h3>E-Mail-Assistent</h3>
+                    <p>Anfragen werden rund um die Uhr erkannt und beantwortet. Ihr Postfach bleibt sauber.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🚀</span>
+                    <h3>Echte Zeitersparnis</h3>
+                    <p>Sparen Sie bis zu 10 Stunden pro Woche. Die KI übernimmt die lästige Korrespondenz.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🛡️</span>
+                    <h3>Überbuchungsschutz</h3>
+                    <p>Automatische Prüfung von Öffnungszeiten und Tisch-Kapazitäten in Echtzeit.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="preview">
+            <div class="preview-box">
+                <div class="preview-inner">
+                    <div class="preview-text">
+                        <span class="section-tag">Zentrale Steuerung</span>
+                        <h2>Alles im Blick.</h2>
+                        <ul class="preview-list">
+                            <li>Heutige Gästeliste auf einen Klick</li>
+                            <li>Automatische Stornierungserkennung</li>
+                            <li>Einfaches Kapazitäts-Management</li>
+                            <li>Statistiken über gesparte Zeit</li>
+                        </ul>
+                    </div>
+                    <div style="background: var(--surface-card); border: 1px solid var(--border); border-radius: 32px; padding: 3rem; box-shadow: 0 30px 60px rgba(0,0,0,0.4);">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 2.5rem; align-items: center;">
+                            <b style="font-family: var(--font-h); font-size: 1.2rem;">Status: Aktiv</b>
+                            <span style="color: var(--success); font-weight: 500; font-size: 0.9rem;">● KI ARBEITET</span>
+                        </div>
+                        <div style="height: 12px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 2.5rem; overflow: hidden;">
+                            <div style="width: 78%; height: 100%; background: var(--accent); box-shadow: 0 0 20px var(--accent-glow);"></div>
+                        </div>
+                        <div style="color: var(--text-dim); font-size: 0.9rem; line-height: 1.8;">
+                            <b>Letzte Aktion:</b><br>
+                            E-Mail von Max M. bestätigt (19:00 Uhr, 4 Pers.)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pricing" class="pricing">
+            <span class="section-tag">Preise</span>
+            <h2 class="section-title">Wählen Sie Ihren Plan.</h2>
+            {% set can_choose_plan = session.get('user_logged_in') and not session.get('staff_id') %}
+
+            <div class="price-grid">
+                <div class="price-card">
+                    <h3>Plus</h3>
+                    <div class="price-tag">29€<span>/monat</span></div>
+                    <ul class="price-list">
+                        <li>50 KI-E-Mails / Monat</li>
+                        <li>KI-Reservierung</li>
+                        <li>Buchungslink inklusive</li>
+                        <li>E-Mail Support</li>
+                    </ul>
+                    <a href="{{ url_for('subscribe', plan_id='plus') if can_choose_plan else url_for('start_trial', start='paid', plan='plus') }}" class="btn btn-secondary" style="width: 100%;">{{ 'Plan wählen' if can_choose_plan else 'Sofort starten' }}</a>
+                </div>
+                <div class="price-card featured">
+                    <h3>Pro</h3>
+                    <div class="price-tag">79€<span>/monat</span></div>
+                    <ul class="price-list">
+                        <li>1000 KI-E-Mails / Monat</li>
+                        <li>KI-Stornierungserkennung</li>
+                        <li>Priorisierter Support</li>
+                        <li>Erweiterte Statistiken</li>
+                    </ul>
+                    <a href="{{ url_for('subscribe', plan_id='pro') if can_choose_plan else url_for('start_trial', start='paid', plan='pro') }}" class="btn btn-primary" style="width: 100%;">{{ 'Plan wählen' if can_choose_plan else 'Sofort starten' }}</a>
+                </div>
+                <div class="price-card">
+                    <h3>Ultra</h3>
+                    <div class="price-tag">149€<span>/monat</span></div>
+                    <ul class="price-list">
+                        <li>Unbegrenzte KI-E-Mails</li>
+                        <li>Fair-Use-Policy</li>
+                        <li>Persönlicher Onboarding-Call</li>
+                        <li>Priorisierter persönlicher Support</li>
+                    </ul>
+                    <a href="{{ url_for('subscribe', plan_id='ultra') if can_choose_plan else url_for('start_trial', start='paid', plan='ultra') }}" class="btn btn-secondary" style="width: 100%;">{{ 'Plan wählen' if can_choose_plan else 'Sofort starten' }}</a>
+                </div>
+            </div>
+
+            <!-- Pricing Trust Footer -->
+            <div style="margin-top: 4.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; text-align: center;">
+                <div style="display: flex; align-items: center; gap: 1.5rem; color: var(--text-dim); font-size: 0.9rem; justify-content: center; flex-wrap: wrap;">
+                    <span>💳 Sichere Zahlung via <strong>Stripe</strong></span>
+                    <span>&bull;</span>
+                    <span>⚡ Sofortiger Zugang nach Kauf</span>
+                    <span>&bull;</span>
+                    <span>🔒 Haupt-PC als lokales Mini-Rechenzentrum</span>
+                </div>
+                <p style="color: var(--text-dim); font-size: 0.8rem; max-width: 720px; line-height: 1.6; margin: 0 auto;">Alle Preise zzgl. gesetzlicher USt. Der eingerichtete Haupt-PC arbeitet wie ein kleines lokales Rechenzentrum: Reservierungs-, E-Mail- und Betriebsdaten werden dort beziehungsweise im privaten lokalen Netzwerk gespeichert und verarbeitet. Abonnementzahlungen verarbeitet Stripe getrennt davon.</p>
+            </div>
+        </section>
+
+        <footer>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                <a href="/impressum" style="color: var(--text-dim); text-decoration: none;">Impressum</a>
+                <a href="/datenschutz" style="color: var(--text-dim); text-decoration: none;">Datenschutz</a>
+                <a href="/agb" style="color: var(--text-dim); text-decoration: none;">AGB</a>
+            </div>
+            &copy; 2026 SmartBooking – Intelligente Automatisierung für die Gastronomie.
+        </footer>
+    </div>
+
+</body>
+</html>

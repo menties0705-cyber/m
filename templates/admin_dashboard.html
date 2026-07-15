@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Betreiber-Dashboard | Anti Gravity Core</title>
+    <style>
+        :root {
+            --bg-dark: #1a1917;
+            --bg-card: #1c2023;
+            --border: #3a382f;
+            --text-main: #eef1f2;
+            --text-muted: #98a1a4;
+            --accent: #1fc3d6;
+            --accent-2: #5bdcec;
+            --accent-ink: #04252e;
+            --accent-gradient: linear-gradient(135deg, #1fc3d6, #0e7c93);
+            --accent-glow: rgba(31, 195, 214, 0.15);
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --font-code: 'JetBrains Mono', monospace;
+            --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: var(--bg-dark); 
+            color: var(--text-main); 
+            font-family: var(--font-ui); 
+            padding: 2rem; 
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 50% -20%, rgba(31, 195, 214, 0.08), transparent 70%);
+        }
+
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 2rem; 
+            border-bottom: 1px solid var(--border); 
+            padding-bottom: 1.5rem; 
+        }
+        .header h1 { 
+            font-family: var(--font-code); 
+            font-size: 1.5rem; 
+            color: #fff; 
+            display: flex; 
+            align-items: center; 
+            gap: 0.75rem; 
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .header h1::before { 
+            content: ''; 
+            width: 14px; 
+            height: 14px; 
+            background: var(--accent); 
+            border-radius: 50%; 
+            box-shadow: 0 0 14px var(--accent); 
+            animation: pulse-glow 2s infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            from { box-shadow: 0 0 4px var(--accent); }
+            to { box-shadow: 0 0 16px var(--accent); }
+        }
+
+        .btn-action { 
+            background: transparent; 
+            border: 1px solid var(--border); 
+            color: var(--text-main); 
+            padding: 0.6rem 1.2rem; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            text-decoration: none; 
+            font-size: 0.9rem; 
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-action:hover { 
+            background: rgba(255,255,255,0.05); 
+            border-color: #444;
+            transform: translateY(-1px);
+        }
+        .btn-action.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+        .btn-action.primary:hover {
+            background: #0e7c93;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        /* Tabs Styling */
+        .tabs { 
+            display: flex; 
+            gap: 0.5rem; 
+            margin-bottom: 2.5rem; 
+            border-bottom: 1px solid var(--border); 
+            padding-bottom: 1px;
+            overflow-x: auto;
+        }
+        .tab-link { 
+            color: var(--text-muted); 
+            padding: 0.8rem 1.2rem; 
+            text-decoration: none; 
+            font-size: 0.95rem; 
+            font-weight: 500; 
+            border-bottom: 2px solid transparent; 
+            transition: all 0.2s; 
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .tab-link:hover { 
+            color: #fff; 
+        }
+        .tab-link.active { 
+            color: var(--accent); 
+            border-bottom-color: var(--accent); 
+            font-weight: 600; 
+        }
+
+        /* KPI Grid */
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(6, 1fr); 
+            gap: 1.25rem; 
+            margin-bottom: 2.5rem; 
+        }
+        @media (max-width: 1200px) {
+            .stats-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(1, 1fr); }
+        }
+        .stat-card { 
+            background: var(--bg-card); 
+            border: 1px solid var(--border); 
+            padding: 1.5rem; 
+            border-radius: 12px; 
+            position: relative; 
+            overflow: hidden; 
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            border-color: #3b3b4f;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        .stat-card::after { 
+            content: ''; 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 4px; 
+            height: 100%; 
+            background: var(--border); 
+        }
+        .stat-card.accent::after { background: var(--accent); }
+        .stat-card.success::after { background: var(--success); }
+        .stat-card.warning::after { background: var(--warning); }
+        .stat-card.danger::after { background: var(--danger); }
+        
+        .stat-val { 
+            font-family: var(--font-code); 
+            font-size: 1.8rem; 
+            font-weight: 600; 
+            margin-bottom: 0.5rem; 
+            color: #fff; 
+            white-space: nowrap; 
+        }
+        .stat-label { 
+            color: var(--text-muted); 
+            font-size: 0.75rem; 
+            text-transform: uppercase; 
+            letter-spacing: 0.08em; 
+            font-weight: 500;
+        }
+
+        /* Content Views */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.25s ease-out;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title { 
+            font-size: 1.25rem; 
+            font-weight: 600; 
+            margin-bottom: 1.25rem; 
+            color: #fff; 
+            display: flex; 
+            align-items: center; 
+            gap: 0.5rem; 
+        }
+        .section-title span { 
+            color: var(--text-muted); 
+            font-size: 0.85rem; 
+            font-family: var(--font-code); 
+            font-weight: 400;
+        }
+        
+        .tables-row { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 2rem; 
+            margin-bottom: 2.5rem; 
+        }
+        @media (max-width: 1024px) {
+            .tables-row { grid-template-columns: 1fr; }
+        }
+
+        .table-section { 
+            margin-bottom: 2rem; 
+        }
+        .table-container { 
+            background: var(--bg-card); 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            text-align: left; 
+        }
+        th { 
+            background: rgba(255,255,255,0.02); 
+            padding: 1rem 1.2rem; 
+            font-size: 0.78rem; 
+            color: var(--text-muted); 
+            text-transform: uppercase; 
+            letter-spacing: 0.08em; 
+            border-bottom: 1px solid var(--border); 
+            font-weight: 600;
+        }
+        td { 
+            padding: 1rem 1.2rem; 
+            border-bottom: 1px solid var(--border); 
+            font-size: 0.88rem; 
+            color: var(--text-main);
+        }
+        tr:hover td {
+            background: rgba(255,255,255,0.01);
+        }
+        tr:last-child td { 
+            border-bottom: none; 
+        }
+        
+        .badge { 
+            display: inline-flex; 
+            align-items: center; 
+            padding: 0.25rem 0.6rem; 
+            border-radius: 100px; 
+            font-size: 0.72rem; 
+            font-family: var(--font-code); 
+            font-weight: 600; 
+        }
+        .badge.active { background: rgba(16, 185, 129, 0.08); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.15); }
+        .badge.suspended { background: rgba(239, 68, 68, 0.08); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.15); }
+        .badge.past_due { background: rgba(245, 158, 11, 0.08); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.15); }
+        .badge.pending_payment { background: rgba(31, 195, 214, 0.08); color: #1fc3d6; border: 1px solid rgba(31, 195, 214, 0.15); }
+        
+        .glass-card { 
+            background: rgba(255,255,255,0.01); 
+            backdrop-filter: blur(12px); 
+            border: 1px solid rgba(255,255,255,0.04); 
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stripe-badge { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 0.35rem; 
+            font-size: 0.75rem; 
+            color: #635bff; 
+            background: rgba(99, 91, 255, 0.08); 
+            border: 1px solid rgba(99, 91, 255, 0.15); 
+            padding: 0.25rem 0.6rem; 
+            border-radius: 6px; 
+            font-family: var(--font-code); 
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 3rem;
+            font-style: italic;
+        }
+
+        /* Config Card styles */
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        @media (max-width: 768px) {
+            .config-grid { grid-template-columns: 1fr; }
+        }
+        .config-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        .config-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #fff;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        .config-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+        .config-label {
+            color: var(--text-muted);
+        }
+        .config-value {
+            font-family: var(--font-code);
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    {% include '_admin_bar.html' %}
+
+    <div class="header">
+        <h1>ANTI_GRAVITY // OPERATOR_DASHBOARD</h1>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <button id="btn-refresh" onclick="loadOperatorData()" class="btn-action primary">
+                🔄 Aktualisieren
+            </button>
+            <a href="/admin/vvt" target="_blank" class="btn-action">📋 VVT (DSGVO)</a>
+            <a href="/logout" class="btn-action">Abmelden</a>
+        </div>
+    </div>
+
+    <!-- Stripe Status Banner -->
+    <div id="stripe-banner" class="glass-card" style="display: none; background: rgba(99, 91, 255, 0.02); border: 1px solid rgba(99, 91, 255, 0.15); text-align: center;">
+        <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔒</div>
+        <h3 style="font-size: 1.1rem; font-weight: 600; color: #fff; margin-bottom: 0.25rem;">Stripe nicht aktiv / eingeschränkt</h3>
+        <p style="color: var(--text-muted); font-size: 0.85rem; max-width: 550px; margin: 0 auto 1.25rem; line-height: 1.5;" id="stripe-banner-msg">
+            Stripe ist nicht konfiguriert oder der API-Key fehlt. Es werden ausschließlich lokale SaaS-Statistiken angezeigt.
+        </p>
+        <span class="stripe-badge">Offline / Demo-Modus</span>
+    </div>
+
+    <!-- KPI Metrics -->
+    <div class="stats-grid">
+        <div class="stat-card accent">
+            <div class="stat-val" id="kpi-mrr">0,00 €</div>
+            <div class="stat-label">Geschätzter MRR</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="kpi-clients-total">0</div>
+            <div class="stat-label">Gesamt-Kunden</div>
+        </div>
+        <div class="stat-card success">
+            <div class="stat-val" id="kpi-clients-active">0</div>
+            <div class="stat-label">Aktive Kunden</div>
+        </div>
+        <div class="stat-card warning">
+            <div class="stat-val" id="kpi-clients-pastdue">0</div>
+            <div class="stat-label">Past-Due Kunden</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="kpi-stripe-available">-</div>
+            <div class="stat-label">Stripe Verfügbar</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="kpi-stripe-pending">-</div>
+            <div class="stat-label">Stripe Ausstehend</div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+        <div class="tab-link active" onclick="switchTab('tab-overview')">Übersicht</div>
+        <div class="tab-link" onclick="switchTab('tab-clients')">Kunden</div>
+        <div class="tab-link" onclick="switchTab('tab-payments')">Zahlungen</div>
+        <div class="tab-link" onclick="switchTab('tab-payouts')">Auszahlungen</div>
+        <div class="tab-link" onclick="switchTab('tab-usage')">Nutzung</div>
+        <div class="tab-link" onclick="switchTab('tab-system')">System</div>
+    </div>
+
+    <!-- 1. TAB: ÜBERSICHT -->
+    <div id="tab-overview" class="tab-panel active">
+        <div class="tables-row">
+            <!-- Zahlungsprobleme -->
+            <div class="table-section">
+                <h2 class="section-title">⚠️ Zahlungsprobleme <span>(Past-Due & Suspended)</span></h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Unternehmen</th>
+                                <th>Plan</th>
+                                <th>Status</th>
+                                <th>Stripe-ID</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-overview-problems">
+                            <tr><td colspan="4" class="empty-state">Lade Daten...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Schnellübersicht Letzte Zahlungen -->
+            <div class="table-section">
+                <h2 class="section-title">💸 Letzte Zahlungen <span>(Stripe)</span></h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Zahlungs-ID</th>
+                                <th>Datum</th>
+                                <th>Betrag</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-overview-payments">
+                            <tr><td colspan="4" class="empty-state">Lade Daten...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. TAB: KUNDEN -->
+    <div id="tab-clients" class="tab-panel">
+        <div class="table-section">
+            <h2 class="section-title">👥 Kundenübersicht <span>(Alle Instanzen)</span></h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Client ID</th>
+                            <th>Unternehmen</th>
+                            <th>Plan</th>
+                            <th>Status</th>
+                            <th>Mails verarbeitet</th>
+                            <th>E-Mail konfiguriert</th>
+                            <th>Stripe-Kunde</th>
+                            <th>Stripe-Abo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbl-clients-list">
+                        <tr><td colspan="8" class="empty-state">Lade Daten...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. TAB: ZAHLUNGEN -->
+    <div id="tab-payments" class="tab-panel">
+        <div class="tables-row">
+            <!-- Alle Zahlungen -->
+            <div class="table-section">
+                <h2 class="section-title">💰 Stripe-Zahlungseingänge <span>(Letzte 10)</span></h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Zahlungs-ID</th>
+                                <th>Erstellt</th>
+                                <th>Betrag</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-payments-list">
+                            <tr><td colspan="4" class="empty-state">Lade Daten...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Offene Rechnungen -->
+            <div class="table-section">
+                <h2 class="section-title">📝 Offene Stripe-Rechnungen <span>(Offen)</span></h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rechnungs-ID</th>
+                                <th>Erstellt</th>
+                                <th>Fällig am</th>
+                                <th>Betrag fällig</th>
+                                <th>Link</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-payments-invoices">
+                            <tr><td colspan="5" class="empty-state">Lade Rechnungen...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. TAB: AUSZAHLUNGEN -->
+    <div id="tab-payouts" class="tab-panel">
+        <div class="table-section">
+            <h2 class="section-title">🏧 Letzte Stripe-Auszahlungen <span>(Letzte 10)</span></h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Auszahlungs-ID</th>
+                            <th>Erstellt am</th>
+                            <th>Ankunftsdatum</th>
+                            <th>Betrag</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbl-payouts-list">
+                        <tr><td colspan="5" class="empty-state">Lade Daten...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. TAB: NUTZUNG -->
+    <div id="tab-usage" class="tab-panel">
+        <!-- Nutzung Metriken -->
+        <div class="tables-row">
+            <div class="table-section" style="grid-column: span 2;">
+                <h2 class="section-title">📈 Top-Nutzung nach verarbeiteten E-Mails</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Client ID</th>
+                                <th>Unternehmen</th>
+                                <th>Plan</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Verarbeitete E-Mails</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-usage-top">
+                            <tr><td colspan="5" class="empty-state">Lade Daten...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. TAB: SYSTEM -->
+    <div id="tab-system" class="tab-panel">
+        <div class="config-grid">
+            <div class="config-card">
+                <h3>⚙️ SaaS-Betrieb &amp; Datenbank</h3>
+                <div class="config-item">
+                    <span class="config-label">Gesamt-Kundenkonten:</span>
+                    <span class="config-value" id="sys-total-clients">0</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">E-Mails verarbeitet (SaaS):</span>
+                    <span class="config-value" id="sys-total-emails">0</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">Durchschnitt pro Kunde:</span>
+                    <span class="config-value" id="sys-avg-emails">0.00</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">Kunden mit E-Mail-Nutzung (>0):</span>
+                    <span class="config-value" id="sys-active-usage">0</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">Kunden ohne E-Mail-Nutzung (0):</span>
+                    <span class="config-value" id="sys-inactive-usage">0</span>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <h3>💳 Stripe-Schnittstelle &amp; Abrechnung</h3>
+                <div class="config-item">
+                    <span class="config-label">Stripe konfiguriert:</span>
+                    <span class="config-value" id="sys-stripe-status">Ja</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">Ausstehende Zahlungen:</span>
+                    <span class="config-value" id="sys-stripe-pending">-</span>
+                </div>
+                <div class="config-item" style="margin-top: 1.5rem; flex-direction: column; gap: 0.5rem;">
+                    <span class="config-label" style="margin-bottom: 0.25rem;">Stripe Dashboard Links (Stripe-only Abrechnung):</span>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <a href="https://dashboard.stripe.com/" target="_blank" class="btn-action">Stripe Dashboard öffnen</a>
+                        <a href="https://dashboard.stripe.com/payments" target="_blank" class="btn-action">Stripe Zahlungen öffnen</a>
+                        <a href="https://dashboard.stripe.com/payouts" target="_blank" class="btn-action">Stripe Auszahlungen öffnen</a>
+                        <a href="https://dashboard.stripe.com/customers" target="_blank" class="btn-action">Stripe Kunden öffnen</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script nonce="{{ nonce }}">
+        function formatEuro(cents) {
+            if (cents === null || cents === undefined || isNaN(cents)) return "0,00 €";
+            const euros = cents / 100;
+            return euros.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+        }
+
+        function switchTab(tabId) {
+            // Remove active classes
+            document.querySelectorAll('.tab-link').forEach(link => link.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+
+            // Find current trigger link and add active class
+            const targetLink = Array.from(document.querySelectorAll('.tab-link')).find(link => 
+                link.getAttribute('onclick').includes(tabId)
+            );
+            if (targetLink) targetLink.classList.add('active');
+
+            // Show active panel
+            const panel = document.getElementById(tabId);
+            if (panel) panel.classList.add('active');
+        }
+
+        async function loadOperatorData() {
+            const refreshBtn = document.getElementById("btn-refresh");
+            if (refreshBtn) {
+                refreshBtn.disabled = true;
+                refreshBtn.innerHTML = "⏳ Lädt...";
+            }
+
+            try {
+                const res = await fetch("/api/admin/operator-dashboard");
+                if (res.status === 403 || res.status === 401) {
+                    window.location.href = "/backend-login";
+                    return;
+                }
+                const data = await res.json();
+                if (!data.success) {
+                    alert("Fehler beim Laden des Operator-Dashboards: " + (data.error || 'Unbekannt'));
+                    return;
+                }
+
+                const local = data.local || {};
+                const stripe = data.stripe || {};
+                const clients = data.clients || [];
+
+                // 1. KPI Cards
+                document.getElementById("kpi-mrr").innerText = formatEuro((local.estimated_mrr || 0) * 100);
+                document.getElementById("kpi-clients-total").innerText = local.total_clients || 0;
+                document.getElementById("kpi-clients-active").innerText = local.active_clients || 0;
+                document.getElementById("kpi-clients-pastdue").innerText = local.past_due_clients || 0;
+
+                // Stripe configuration check
+                const stripeBanner = document.getElementById("stripe-banner");
+                const stripeBannerMsg = document.getElementById("stripe-banner-msg");
+                
+                if (stripe.configured) {
+                    stripeBanner.style.display = "none";
+                    
+                    // Available Balance
+                    if (stripe.balance && stripe.balance.available && stripe.balance.available.length > 0) {
+                        const av = stripe.balance.available[0];
+                        document.getElementById("kpi-stripe-available").innerText = formatEuro(av.amount);
+                    } else {
+                        document.getElementById("kpi-stripe-available").innerText = "0,00 €";
+                    }
+                    
+                    // Pending Balance
+                    if (stripe.balance && stripe.balance.pending && stripe.balance.pending.length > 0) {
+                        const pend = stripe.balance.pending[0];
+                        document.getElementById("kpi-stripe-pending").innerText = formatEuro(pend.amount);
+                    } else {
+                        document.getElementById("kpi-stripe-pending").innerText = "0,00 €";
+                    }
+
+                    document.getElementById("sys-stripe-status").innerText = "Aktiv / Konfiguriert";
+                    document.getElementById("sys-stripe-status").style.color = "var(--success)";
+                    document.getElementById("sys-stripe-pending").innerText = document.getElementById("kpi-stripe-pending").innerText;
+                } else {
+                    stripeBanner.style.display = "block";
+                    if (stripe.message) {
+                        stripeBannerMsg.innerText = stripe.message;
+                    }
+                    document.getElementById("kpi-stripe-available").innerText = "-";
+                    document.getElementById("kpi-stripe-pending").innerText = "-";
+                    document.getElementById("sys-stripe-status").innerText = "Inaktiv (Lokaler Modus)";
+                    document.getElementById("sys-stripe-status").style.color = "var(--danger)";
+                    document.getElementById("sys-stripe-pending").innerText = "-";
+                }
+
+                // 2. Tab: Übersicht - Zahlungsprobleme
+                const problemsBody = document.getElementById("tbl-overview-problems");
+                const problematicClients = clients.filter(c => c.status === 'past_due' || c.status === 'suspended' || c.status === 'pending_payment');
+                
+                if (problematicClients.length > 0) {
+                    problemsBody.innerHTML = "";
+                    problematicClients.forEach(c => {
+                        let statusClass = c.status === 'past_due' ? 'past_due' : c.status === 'suspended' ? 'suspended' : 'pending_payment';
+                        problemsBody.innerHTML += `
+                            <tr>
+                                <td style="font-weight: 600; color: var(--danger);">${c.company_name}</td>
+                                <td><span class="badge" style="background: rgba(31, 195, 214, 0.08); color: var(--accent); border: 1px solid rgba(31, 195, 214, 0.15);">${c.plan.toUpperCase()}</span></td>
+                                <td><span class="badge ${statusClass}">${c.status.toUpperCase()}</span></td>
+                                <td style="font-family: var(--font-code); color: var(--text-muted); font-size:0.75rem;">${c.client_id.substring(0,8)}...</td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    problemsBody.innerHTML = `<tr><td colspan="4" class="empty-state" style="color: var(--success); font-weight: 500;">✨ Keine Zahlungsprobleme. Alle Kunden sind aktiv!</td></tr>`;
+                }
+
+                // 3. Tab: Übersicht & Zahlungen - Stripe Letzte Zahlungen
+                const overviewPaymentsBody = document.getElementById("tbl-overview-payments");
+                const paymentsBody = document.getElementById("tbl-payments-list");
+                
+                if (stripe.configured && stripe.recent_payments && stripe.recent_payments.length > 0) {
+                    overviewPaymentsBody.innerHTML = "";
+                    paymentsBody.innerHTML = "";
+                    
+                    stripe.recent_payments.forEach(p => {
+                        const trHtml = `
+                            <tr>
+                                <td style="font-family: var(--font-code); color: var(--text-muted); font-size:0.78rem;">${p.id}</td>
+                                <td>${p.created || '-'}</td>
+                                <td style="font-weight: 600; color: var(--success);">${formatEuro(p.amount)}</td>
+                                <td><span class="badge active">${p.status.toUpperCase()}</span></td>
+                            </tr>
+                        `;
+                        overviewPaymentsBody.innerHTML += trHtml;
+                        paymentsBody.innerHTML += trHtml;
+                    });
+                } else {
+                    const fallbackHtml = `<tr><td colspan="4" class="empty-state">${stripe.configured ? 'Keine Stripe-Zahlungseingänge vorhanden.' : 'Stripe nicht konfiguriert.'}</td></tr>`;
+                    overviewPaymentsBody.innerHTML = fallbackHtml;
+                    paymentsBody.innerHTML = fallbackHtml;
+                }
+
+                // 4. Tab: Kunden - Kundenübersicht
+                const clientsListBody = document.getElementById("tbl-clients-list");
+                if (clients.length > 0) {
+                    clientsListBody.innerHTML = "";
+                    clients.forEach(c => {
+                        let statusClass = c.status === 'active' ? 'active' : c.status === 'past_due' ? 'past_due' : c.status === 'suspended' ? 'suspended' : 'pending_payment';
+                        
+                        clientsListBody.innerHTML += `
+                            <tr>
+                                <td style="font-family: var(--font-code); color: var(--text-muted); font-size: 0.78rem;">${c.client_id.substring(0,8)}...</td>
+                                <td style="font-weight: 600;">${c.company_name}</td>
+                                <td><span class="badge" style="background: rgba(31, 195, 214, 0.08); color: var(--accent); border: 1px solid rgba(31, 195, 214, 0.15);">${c.plan.toUpperCase()}</span></td>
+                                <td><span class="badge ${statusClass}">${c.status.toUpperCase()}</span></td>
+                                <td style="font-family: var(--font-code);">${c.emails_used}</td>
+                                <td style="font-weight: 500; color: ${c.email_system_configured ? 'var(--success)' : 'var(--danger)'};">
+                                    ${c.email_system_configured ? 'Ja' : 'Nein'}
+                                </td>
+                                <td>${c.stripe_customer_present ? '✅ Vorhanden' : '❌ Fehlt'}</td>
+                                <td>${c.stripe_subscription_present ? '✅ Aktiv' : '❌ Inaktiv'}</td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    clientsListBody.innerHTML = `<tr><td colspan="8" class="empty-state">Keine SaaS-Kundenkonten gefunden.</td></tr>`;
+                }
+
+                // 5. Tab: Zahlungen - Offene Rechnungen
+                const invoicesBody = document.getElementById("tbl-payments-invoices");
+                if (stripe.configured && stripe.open_invoices && stripe.open_invoices.length > 0) {
+                    invoicesBody.innerHTML = "";
+                    stripe.open_invoices.forEach(inv => {
+                        invoicesBody.innerHTML += `
+                            <tr>
+                                <td style="font-family: var(--font-code); color: var(--text-muted); font-size: 0.78rem;">${inv.id}</td>
+                                <td>${inv.created || '-'}</td>
+                                <td>${inv.due_date || '-'}</td>
+                                <td style="font-weight: 600; color: var(--warning);">${formatEuro(inv.amount_due)}</td>
+                                <td>
+                                    ${inv.hosted_invoice_url ? `<a href="${inv.hosted_invoice_url}" target="_blank" class="stripe-badge" style="text-decoration:none;">Rechnung öffnen ↗</a>` : '-'}
+                                </td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    invoicesBody.innerHTML = `<tr><td colspan="5" class="empty-state">${stripe.configured ? 'Keine offenen Stripe-Rechnungen.' : 'Stripe nicht konfiguriert.'}</td></tr>`;
+                }
+
+                // 6. Tab: Auszahlungen - Letzte Auszahlungen
+                const payoutsBody = document.getElementById("tbl-payouts-list");
+                if (stripe.configured && stripe.payouts && stripe.payouts.length > 0) {
+                    payoutsBody.innerHTML = "";
+                    stripe.payouts.forEach(p => {
+                        payoutsBody.innerHTML += `
+                            <tr>
+                                <td style="font-family: var(--font-code); color: var(--text-muted); font-size: 0.78rem;">${p.id}</td>
+                                <td>${p.created || '-'}</td>
+                                <td>${p.arrival_date || '-'}</td>
+                                <td style="font-weight: 600;">${formatEuro(p.amount)}</td>
+                                <td><span class="badge active">${p.status.toUpperCase()}</span></td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    payoutsBody.innerHTML = `<tr><td colspan="5" class="empty-state">${stripe.configured ? 'Keine Stripe-Auszahlungsinformationen vorhanden.' : 'Stripe nicht konfiguriert.'}</td></tr>`;
+                }
+
+                // 7. Tab: Nutzung - Top-Nutzung nach emails_used
+                const usageTopBody = document.getElementById("tbl-usage-top");
+                // Sort clients descending by emails_used
+                const sortedClients = [...clients].sort((a,b) => b.emails_used - a.emails_used);
+                
+                if (sortedClients.length > 0) {
+                    usageTopBody.innerHTML = "";
+                    sortedClients.forEach(c => {
+                        let statusClass = c.status === 'active' ? 'active' : c.status === 'past_due' ? 'past_due' : c.status === 'suspended' ? 'suspended' : 'pending_payment';
+                        
+                        usageTopBody.innerHTML += `
+                            <tr>
+                                <td style="font-family: var(--font-code); color: var(--text-muted); font-size: 0.78rem;">${c.client_id.substring(0,8)}...</td>
+                                <td style="font-weight: 600;">${c.company_name}</td>
+                                <td><span class="badge" style="background: rgba(31, 195, 214, 0.08); color: var(--accent); border: 1px solid rgba(31, 195, 214, 0.15);">${c.plan.toUpperCase()}</span></td>
+                                <td><span class="badge ${statusClass}">${c.status.toUpperCase()}</span></td>
+                                <td style="font-family: var(--font-code); text-align: right; font-weight: 600; color: var(--accent);">${c.emails_used}</td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    usageTopBody.innerHTML = `<tr><td colspan="5" class="empty-state">Keine Kundendaten zur Nutzungsauswertung.</td></tr>`;
+                }
+
+                // 8. Tab: System
+                document.getElementById("sys-total-clients").innerText = local.total_clients || 0;
+                document.getElementById("sys-total-emails").innerText = local.emails_used_total || 0;
+                document.getElementById("sys-avg-emails").innerText = (local.average_emails_per_client || 0).toFixed(2);
+                document.getElementById("sys-active-usage").innerText = local.active_usage_clients || 0;
+                document.getElementById("sys-inactive-usage").innerText = local.inactive_usage_clients || 0;
+
+            } catch (err) {
+                console.error("Dashboard error:", err);
+                alert("Verbindungsfehler beim Laden des Dashboards.");
+            } finally {
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.innerHTML = "🔄 Aktualisieren";
+                }
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadOperatorData();
+        });
+    </script>
+</body>
+</html>

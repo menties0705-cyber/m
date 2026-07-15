@@ -1,0 +1,53 @@
+{% if session.get('master_admin') %}
+<style>
+    /* 
+       Fixed navigation bar at the bottom. 
+       Ensuring it doesn't cover too much space and pointer-events are managed.
+    */
+    .admin-mini-bar {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: #ff4757;
+        color: #fff;
+        padding: 0.75rem 1.5rem;
+        border-radius: 100px;
+        box-shadow: 0 10px 40px rgba(255, 71, 87, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        z-index: 10000; /* Extremely high to stay above everything */
+        font-family: 'Outfit', sans-serif;
+        font-weight: 400;
+        font-size: 0.85rem;
+        border: 2px solid rgba(255,255,255,0.2);
+        animation: adminSlideUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        pointer-events: auto; /* Ensure clicks work */
+    }
+    
+    @keyframes adminSlideUp {
+        from { transform: translateY(100px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    .admin-mini-bar a {
+        background: #fff;
+        color: #ff4757;
+        text-decoration: none;
+        padding: 0.4rem 1rem;
+        border-radius: 100px;
+        transition: 0.2s;
+        display: inline-block;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .admin-mini-bar a:hover {
+        transform: scale(1.05) translateY(-2px);
+        background: #f1f2f6;
+    }
+</style>
+
+<div class="admin-mini-bar">
+    <span>🛡️ Admin-Testmodus</span>
+    <a href="/dev-admin">Testcenter öffnen</a>
+</div>
+{% endif %}

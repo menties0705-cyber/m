@@ -1,0 +1,32 @@
+{% extends "_auth_layout.html" %}
+{% block title %}{{ 'Zahlungsstatus' if locale == 'de' else 'Payment status' }} | SmartBooking{% endblock %}
+{% block head_extra %}{% if not error and not login_required %}<meta http-equiv="refresh" content="6;url={{ url_for('terminal') }}">{% endif %}{% endblock %}
+{% block content %}
+{% if error %}
+    <div class="status-hero">
+        <div class="status-icon status-icon--error" aria-hidden="true"></div>
+        <h1>{{ 'Zahlung nicht bestätigt' if locale == 'de' else 'Payment not confirmed' }}</h1>
+        <p class="lead">{{ error }}</p>
+    </div>
+    <div class="button-row button-row--stacked">
+        {% if retry_plan %}
+            <a class="button" href="{{ url_for('subscribe', plan_id=retry_plan.id, lang=locale) }}">{{ 'Erneut versuchen' if locale == 'de' else 'Try again' }}</a>
+        {% endif %}
+        <a class="button button-secondary" href="{{ url_for('index') }}">{{ 'Zur Startseite' if locale == 'de' else 'Back to home' }}</a>
+    </div>
+{% elif login_required %}
+    <div class="status-hero">
+        <div class="status-icon status-icon--success" aria-hidden="true"></div>
+        <h1>{{ 'Zahlung erhalten' if locale == 'de' else 'Payment received' }}</h1>
+        <p class="lead">{{ 'Ihr Abonnement wurde aktiviert. Melden Sie sich aus Sicherheitsgründen mit Ihrem bestätigten Konto an.' if locale == 'de' else 'Your subscription has been activated. For security, sign in with your verified account.' }}</p>
+    </div>
+    <a class="button" href="{{ url_for('login', lang=locale) }}">{{ 'Zur Anmeldung' if locale == 'de' else 'Go to sign in' }}</a>
+{% else %}
+    <div class="status-hero">
+        <div class="status-icon status-icon--pending" aria-hidden="true"></div>
+        <h1>{{ 'Zahlung wird bestätigt' if locale == 'de' else 'Confirming payment' }}</h1>
+        <p class="lead">{{ 'Stripe bestätigt gerade Ihr Abonnement. Danach öffnet sich automatisch Ihr Dashboard.' if locale == 'de' else 'Stripe is confirming your subscription. Your dashboard will open automatically afterwards.' }}</p>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('terminal') }}">{{ 'Status im Dashboard prüfen' if locale == 'de' else 'Check status in dashboard' }}</a>
+{% endif %}
+{% endblock %}

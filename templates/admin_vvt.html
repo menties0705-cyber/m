@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VVT — Verzeichnis von Verarbeitungstätigkeiten | SmartBooking</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #29261b;
+            --text-muted: #6e6a5e;
+            --border: #e7e3d8;
+            --accent: #1fc3d6;
+            --accent-2: #5bdcec;
+            --accent-ink: #04252e;
+            --accent-gradient: linear-gradient(135deg, #1fc3d6, #0e7c93);
+            --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-title: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-ui);
+            line-height: 1.5;
+            padding: 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid var(--text);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .header-title h1 {
+            font-family: var(--font-title);
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .btn-print {
+            background: var(--accent);
+            color: var(--accent-ink);
+            border: none;
+            padding: 0.65rem 1.25rem;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 6px rgba(31, 195, 214, 0.15);
+            transition: all 0.2s;
+        }
+
+        .btn-print:hover {
+            background: #0e7c93;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(31, 195, 214, 0.25);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            margin-bottom: 2.5rem;
+            border: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f9fafb;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1rem 1.25rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 1.1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.92rem;
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .fields-code {
+            font-family: monospace;
+            background: #f3f4f6;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            color: #1f2937;
+        }
+
+        .responsible-section {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-size: 0.9rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .responsible-card h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .responsible-card p {
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            body {
+                padding: 1rem;
+                max-width: 100%;
+                font-size: 10pt;
+            }
+
+            .btn-print {
+                display: none !important;
+            }
+
+            .header-section {
+                border-bottom: 1px solid #000;
+            }
+
+            table {
+                page-break-inside: avoid;
+                border: 1px solid #000;
+            }
+
+            th {
+                background-color: #f3f4f6 !important;
+                color: #000 !important;
+                border-bottom: 1px solid #000;
+            }
+
+            td {
+                border-bottom: 1px solid #ccc;
+            }
+
+            .responsible-section {
+                background: none !important;
+                border: 1px solid #000 !important;
+                page-break-inside: avoid;
+            }
+
+            .fields-code {
+                background: none !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-section">
+        <div class="header-title">
+            <h1>Verzeichnis von Verarbeitungstätigkeiten (VVT)</h1>
+            <p>Dokumentation der Datenverarbeitung nach Art. 30 DSGVO — Anti Gravity Core</p>
+        </div>
+        <button class="btn-print" onclick="window.print()">
+            🖨️ Als PDF drucken
+        </button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Datenkategorie</th>
+                <th>Felder</th>
+                <th>Rechtsgrundlage</th>
+                <th>Speicherdauer</th>
+                <th>Empfänger</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in vvt_data %}
+            <tr>
+                <td><strong>{{ row.category }}</strong></td>
+                <td><code class="fields-code">{{ row.fields }}</code></td>
+                <td>{{ row.basis }}</td>
+                <td>{{ row.retention }}</td>
+                <td>{{ row.recipients }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="responsible-section">
+        <div class="responsible-card">
+            <h3>Verantwortlicher für die Datenverarbeitung</h3>
+            <p><strong>Unternehmen:</strong> {{ responsible_name }}</p>
+            <p><strong>E-Mail-Adresse:</strong> {{ responsible_email }}</p>
+        </div>
+        <div class="responsible-card" style="display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; text-align: right;">
+            <p><strong>Stand des Verzeichnisses:</strong></p>
+            <p>{{ stand_timestamp }} Uhr</p>
+            <p style="font-size: 0.78rem; margin-top: 0.5rem; color: var(--text-muted);">Automatisch generiert aus Systemeinstellungen.</p>
+        </div>
+    </div>
+
+</body>
+</html>

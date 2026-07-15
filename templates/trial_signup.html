@@ -1,0 +1,64 @@
+{% extends "_auth_layout.html" %}
+{% block title %}{{ 'SmartBooking starten' if locale == 'de' else 'Start SmartBooking' }} | SmartBooking{% endblock %}
+{% block content %}
+<ol class="flow-steps" aria-label="{{ 'Registrierungsfortschritt' if locale == 'de' else 'Registration progress' }}">
+    <li class="flow-step is-active">{{ '1. Konto' if locale == 'de' else '1. Account' }}</li>
+    <li class="flow-step">{{ '2. E-Mail' if locale == 'de' else '2. Email' }}</li>
+    <li class="flow-step" data-final-step data-trial-label="{{ '3. Einrichtung' if locale == 'de' else '3. Setup' }}" data-paid-label="{{ '3. Zahlung' if locale == 'de' else '3. Payment' }}">{{ '3. Zahlung' if start_mode == 'paid' and locale == 'de' else ('3. Payment' if start_mode == 'paid' else ('3. Einrichtung' if locale == 'de' else '3. Setup')) }}</li>
+</ol>
+
+<h1>{{ 'SmartBooking starten' if locale == 'de' else 'Start SmartBooking' }}</h1>
+<p class="lead">{{ 'Wählen Sie selbst: 14 Tage kostenlos testen oder direkt einen Tarif buchen.' if locale == 'de' else 'Choose whether to try SmartBooking free for 14 days or subscribe immediately.' }}</p>
+
+<form method="POST" action="{{ url_for('start_trial') }}" data-registration-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="locale" value="{{ locale }}">
+
+    <fieldset class="start-choice">
+        <legend>{{ 'Wie möchten Sie starten?' if locale == 'de' else 'How would you like to start?' }}</legend>
+        <label class="start-option" for="start_mode_trial">
+            <input id="start_mode_trial" name="start_mode" type="radio" value="trial" {{ 'checked' if start_mode == 'trial' }}>
+            <span class="start-option-content">
+                <span class="start-option-title">{{ '14 Tage kostenlos' if locale == 'de' else '14 days free' }}</span>
+                <span class="start-option-note">{{ 'Plus testen, keine Zahlungsdaten' if locale == 'de' else 'Try Plus, no payment details' }}</span>
+            </span>
+        </label>
+        <label class="start-option" for="start_mode_paid">
+            <input id="start_mode_paid" name="start_mode" type="radio" value="paid" {{ 'checked' if start_mode == 'paid' }}>
+            <span class="start-option-content">
+                <span class="start-option-title">{{ 'Sofort Abo starten' if locale == 'de' else 'Subscribe now' }}</span>
+                <span class="start-option-note">{{ 'Tarif wählen und über Stripe bezahlen' if locale == 'de' else 'Choose a plan and pay through Stripe' }}</span>
+            </span>
+        </label>
+    </fieldset>
+
+    <div class="field" data-paid-plan-group {{ 'hidden' if start_mode != 'paid' }}>
+        <label for="plan_id">{{ 'Tarif' if locale == 'de' else 'Plan' }}</label>
+        <select id="plan_id" name="plan_id">
+            {% for plan in plans %}
+                <option value="{{ plan.id }}" {{ 'selected' if plan.id == selected_plan }}>{{ plan.name }} · {{ plan.price }} € / {{ 'Monat' if locale == 'de' else 'month' }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <p class="mode-summary" data-trial-summary {{ 'hidden' if start_mode != 'trial' }}>{{ 'Die Testphase beginnt erst nach der E-Mail-Bestätigung und endet nach 14 Tagen automatisch. Es entstehen keine Kosten.' if locale == 'de' else 'The trial starts after email confirmation and ends automatically after 14 days. No charges apply.' }}</p>
+    <p class="mode-summary" data-paid-summary {{ 'hidden' if start_mode != 'paid' }}>{{ 'Nach der E-Mail-Bestätigung prüfen Sie Ihren Tarif und wechseln zur sicheren Stripe-Zahlung. Vor dem erfolgreichen Abschluss entstehen keine Kosten.' if locale == 'de' else 'After email confirmation, review your plan and continue to secure Stripe checkout. No charges apply before successful checkout.' }}</p>
+
+    <div class="field">
+        <label for="company_name">{{ 'Restaurantname' if locale == 'de' else 'Restaurant name' }}</label>
+        <input id="company_name" name="company_name" value="{{ company_name|default('') }}" maxlength="100" autocomplete="organization" required>
+    </div>
+    <div class="field">
+        <label for="email">{{ 'Login-E-Mail' if locale == 'de' else 'Login email' }}</label>
+        <input id="email" type="email" name="email" value="{{ email|default('') }}" autocomplete="username" required>
+    </div>
+
+    <label class="check" for="privacy_acknowledged">
+        <input id="privacy_acknowledged" name="privacy_acknowledged" type="checkbox" required>
+        <span>{% if locale == 'de' %}Ich habe die <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a> und die <a href="/agb" target="_blank" rel="noopener">AGB</a> gelesen und akzeptiere die gewählte Startart.{% else %}I have read the <a href="/datenschutz" target="_blank" rel="noopener">privacy policy</a> and the <a href="/agb" target="_blank" rel="noopener">terms</a> and accept the selected start option.{% endif %}</span>
+    </label>
+    <button class="button" type="submit">{{ 'E-Mail-Adresse bestätigen' if locale == 'de' else 'Confirm email address' }}</button>
+</form>
+
+<div class="links"><a class="text-link" href="{{ url_for('login', lang=locale) }}">{{ 'Bereits registriert? Anmelden' if locale == 'de' else 'Already registered? Sign in' }}</a></div>
+{% endblock %}

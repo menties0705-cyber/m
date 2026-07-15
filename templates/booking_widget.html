@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ biz.action_noun }} anfragen | {{ client.company_name }}</title>
+    <style>
+        :root {
+            --bg: #14171a;
+            --surface: #1c2023;
+            --border: rgba(228, 233, 235, 0.10);
+            --text: #eef1f2;
+            --text-dim: #98a1a4;
+            --accent: #1fc3d6;
+            --accent-2: #5bdcec;
+            --accent-ink: #04252e;
+            --accent-gradient: linear-gradient(135deg, #1fc3d6, #0e7c93);
+            --font-h: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+            --font-b: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            background-image: radial-gradient(circle at 50% 0%, rgba(31, 195, 214, 0.028) 0%, transparent 70%);
+        }
+
+        .booking-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 550px;
+            padding: 4rem;
+            border-radius: 48px;
+            box-shadow: 0 50px 120px rgba(0,0,0,0.6);
+            text-align: center;
+        }
+
+        h1 { font-family: var(--font-h); font-size: 2.5rem; font-weight: 500; margin-bottom: 0.75rem; letter-spacing: 0; }
+        .sub { color: var(--text-dim); margin-bottom: 3rem; font-size: 1.05rem; line-height: 1.6; }
+
+        .form-group { text-align: left; margin-bottom: 1.5rem; }
+        .date-time-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; }
+        label { display: block; font-size: 0.8rem; font-weight: 400; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0; margin-bottom: 0.8rem; }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 1.25rem;
+            background: #1c2023;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            color: #ffffff;
+            font-family: var(--font-b);
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.06); }
+
+        select option {
+            background-color: #1c2023;
+            color: #ffffff;
+        }
+
+        /* Premium dark mode compatibility for native date/time picker icons */
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+            opacity: 0.8;
+            transition: 0.2s;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator:hover,
+        input[type="time"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+
+        .btn {
+            width: 100%;
+            background: var(--accent);
+            color: var(--accent-ink);
+            border: none;
+            padding: 1.4rem;
+            border-radius: 100px;
+            font-family: var(--font-h);
+            font-size: 1.25rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 1.5rem;
+            box-shadow: 0 15px 35px rgba(31, 195, 214, 0.3);
+        }
+        .btn:hover { transform: translateY(-5px); box-shadow: 0 20px 45px rgba(31, 195, 214, 0.4); }
+
+        .success-screen { display: none; }
+        .success-icon { font-size: 4rem; margin-bottom: 2rem; display: block; text-shadow: 0 0 30px rgba(31, 195, 214, 0.5); }
+
+        .footer-note { margin-top: 2.5rem; font-size: 0.8rem; color: var(--text-dim); font-weight: 500; }
+        .privacy-check { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; text-align: left; margin-top: 1.25rem; color: var(--text-dim); font-size: 0.84rem; line-height: 1.5; text-transform: none; letter-spacing: 0; }
+        .privacy-check input { width: 18px; height: 18px; margin-top: 2px; padding: 0; accent-color: var(--accent); }
+        .privacy-check a { color: #93b4ff; }
+        .privacy-info { margin-top: 1rem; padding: 0.85rem; border: 1px solid var(--border); border-radius: 8px; text-align: left; color: var(--text-dim); font-size: 0.78rem; line-height: 1.5; }
+
+        @media (max-width: 560px) {
+            body {
+                align-items: flex-start;
+                padding: 1rem;
+            }
+
+            .booking-card {
+                padding: 2rem 1.25rem;
+                border-radius: 24px;
+                box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+            }
+
+            h1 {
+                font-size: 2rem;
+                letter-spacing: 0;
+            }
+
+            .sub {
+                margin-bottom: 2rem;
+                font-size: 0.98rem;
+            }
+
+            .date-time-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 0;
+            }
+
+            input, select, textarea {
+                padding: 1rem;
+                font-size: 1rem;
+                min-width: 0;
+            }
+
+            .btn {
+                padding: 1.1rem;
+                font-size: 1.05rem;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="booking-card" id="booking-container">
+        <div id="booking-form-wrap">
+            <h1>{{ client.company_name }}</h1>
+            <p class="sub" id="booking-subtitle">Wählen Sie Ihren Wunschtermin. Sie erhalten unmittelbar nach der Prüfung eine Bestätigung per E-Mail.</p>
+            <div class="form-group" style="max-width:180px; margin-left:auto;">
+                <label for="widget-language">Sprache / Language</label>
+                <select id="widget-language"><option value="de">Deutsch</option><option value="en">English</option></select>
+            </div>
+
+            <div id="error-message" style="display:none; color: var(--danger, #ef4444); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); padding: 1.2rem; border-radius: 18px; margin-bottom: 1.75rem; text-align: left; font-size: 0.95rem; line-height: 1.5;"></div>
+
+            <form id="widget-form">
+                <div class="date-time-grid">
+                    <div class="form-group">
+                        <label data-i18n="date">Datum</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="time">Uhrzeit</label>
+                        <input type="time" id="time" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="guests">Personenanzahl</label>
+                    <select id="num_guests">
+                        <option value="1">1 Person</option>
+                        <option value="2" selected>2 Personen</option>
+                        <option value="3">3 Personen</option>
+                        <option value="4">4 Personen</option>
+                        <option value="5">5 Personen</option>
+                        <option value="6">6 Personen</option>
+                        <option value="7">7 Personen</option>
+                        <option value="8">8+ Personen</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="children">Davon Kinder (optional)</label>
+                    <input type="number" id="num_children" min="0" max="20" value="0" inputmode="numeric">
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="chairs">Kinderstühle benötigt</label>
+                    <input type="number" id="high_chairs" min="0" max="0" value="0" inputmode="numeric">
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="name">Ihr Name</label>
+                    <input type="text" id="guest_name" placeholder="Vollständiger Name" autocomplete="name" maxlength="100" required>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="email">E-Mail für Bestätigung</label>
+                    <input type="email" id="guest_email" placeholder="beispiel@email.de" autocomplete="email" maxlength="200" required>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="notes">Wünsche / Hinweise</label>
+                    <textarea id="guest_notes" rows="3" maxlength="500" placeholder="z.B. Fensterplatz, ruhiger Bereich oder Platz in der Ecke."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="allergies">Allergien / Unverträglichkeiten (freiwillig)</label>
+                    <textarea id="allergy_info" rows="2" maxlength="500" placeholder="Nur angeben, wenn diese Information für die Reservierung erforderlich ist."></textarea>
+                </div>
+
+                <label class="privacy-check" for="allergy_consent" id="allergy-consent-wrap" style="display:none;">
+                    <input type="checkbox" id="allergy_consent">
+                    <span id="allergy-consent-text">Ich willige ausdrücklich ein, dass {{ client.company_name }} diese freiwillige Gesundheitsangabe ausschließlich zur sicheren Durchführung meiner Reservierung verarbeitet. Ich kann die Einwilligung jederzeit für die Zukunft widerrufen.</span>
+                </label>
+
+                <label class="privacy-check" for="privacy_acknowledged">
+                    <input type="checkbox" id="privacy_acknowledged" required>
+                    <span id="privacy-text">Ich habe die Datenschutzhinweise zur Verarbeitung meiner Reservierungsdaten zur Kenntnis genommen. {{ client.company_name }} verarbeitet meine Angaben zur Bearbeitung meiner Reservierungsanfrage und zur Durchführung der Reservierung. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO; soweit gesetzliche Pflichten bestehen Art. 6 Abs. 1 lit. c DSGVO; für technische Protokolle zur Systemsicherheit Art. 6 Abs. 1 lit. f DSGVO. Die Daten werden nach {{ default_retention_days }} Tagen gelöscht oder anonymisiert. Weitere Informationen stehen in der <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span>
+                </label>
+                <div class="privacy-info" id="privacy-info">Bitte geben Sie im Nachrichtenfeld nur Informationen an, die für die Reservierung erforderlich sind. Angaben zu Allergien, Unverträglichkeiten oder besonderen Bedürfnissen sind freiwillig. Je nach Einrichtung können technische Dienstleister beteiligt sein, insbesondere E-Mail-Anbieter, Hosting-, Support- oder Zahlungsdienstleister für Betreiberabrechnungen. Verantwortlich: {{ client.company_name }}{% if privacy_contact_email %}, Kontakt: {{ privacy_contact_email }}{% endif %}{% if legal.email %}. Systemanbieter-Datenschutz: {{ legal.email }}{% endif %}. Hinweisversion: {{ privacy_notice_version }}.</div>
+
+                <button type="submit" class="btn" id="submit-btn">{{ biz.action_noun }} anfragen</button>
+            </form>
+            <p class="footer-note" id="widget-footer-note">Sichere Online-{{ biz.action_noun }} via SmartBooking.</p>
+            <footer style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap; font-size: 0.82rem;">
+                {% if client.impressum_text %}
+                <details>
+                    <summary style="cursor: pointer; color: var(--text-dim);">Impressum</summary>
+                    <div style="margin-top: 0.6rem; white-space: pre-line; color: var(--text-dim); line-height: 1.5; text-align: left; max-width: 360px; margin-left: auto; margin-right: auto;">{{ client.company_name }}
+{{ client.impressum_text }}</div>
+                </details>
+                {% endif %}
+                <a id="widget-privacy-link" href="/datenschutz" target="_blank" rel="noopener" style="color: var(--text-dim);">Datenschutz</a>
+            </footer>
+        </div>
+
+        <div class="success-screen" id="success-screen">
+            <span class="success-icon" id="status-icon">✨</span>
+            <h2 id="success-title" style="font-family: var(--font-h); font-size: 2.2rem; margin-bottom: 1rem;">Erfolgreich angefragt</h2>
+            <p class="sub" id="success-msg">Vielen Dank! Wir prüfen Ihre Reservierung umgehend und senden Ihnen eine Bestätigung an Ihre E-Mail-Adresse.</p>
+            <button id="success-again" onclick="location.reload()" class="btn" style="background:rgba(255,255,255,0.05); border:1px solid var(--border); box-shadow:none; font-size: 1rem; padding: 1rem;">Weitere {{ biz.action_noun }}</button>
+        </div>
+    </div>
+
+    <script nonce="{{ nonce }}">
+        const ACTION_NOUN = "{{ biz.action_noun }}";
+        const dateInput = document.getElementById('date');
+        if (dateInput) {
+            const today = new Date();
+            const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+            dateInput.min = localToday;
+        }
+
+        const widgetTranslations = {
+            de: {
+                subtitle: 'Wählen Sie Ihren Wunschtermin. Sie erhalten unmittelbar nach der Prüfung eine Bestätigung per E-Mail.',
+                date: 'Datum', time: 'Uhrzeit', guests: 'Personenanzahl', children: 'Davon Kinder (optional)',
+                chairs: 'Kinderstühle benötigt', name: 'Ihr Name', email: 'E-Mail für Bestätigung',
+                notes: 'Wünsche / Hinweise', allergies: 'Allergien / Unverträglichkeiten (freiwillig)',
+                submit: '{{ biz.action_noun }} anfragen', processing: 'Wird verarbeitet...',
+                error: 'Fehler beim Senden der Anfrage.', confirmedTitle: '{{ biz.action_noun }} bestätigt!',
+                confirmedMessage: 'Ihre {{ biz.action_noun }} wurde erfolgreich gebucht. Wir freuen uns auf Sie!',
+                pendingTitle: 'Anfrage eingegangen', pendingMessage: 'Vielen Dank! Wir prüfen Ihre Anfrage manuell und senden Ihnen in Kürze eine Rückmeldung.',
+                notesPlaceholder: 'z.B. Fensterplatz, ruhiger Bereich oder Platz in der Ecke.',
+                allergyPlaceholder: 'Nur angeben, wenn diese Information für die Reservierung erforderlich ist.',
+                namePlaceholder: 'Vollständiger Name', person: 'Person', people: 'Personen', morePeople: '8+ Personen',
+                footer: 'Sichere Online-{{ biz.action_noun }} via SmartBooking.', privacyLink: 'Datenschutz', again: 'Weitere {{ biz.action_noun }}'
+            },
+            en: {
+                subtitle: 'Choose your preferred date and time. You will receive confirmation by email after review.',
+                date: 'Date', time: 'Time', guests: 'Number of guests', children: 'Children included (optional)',
+                chairs: 'High chairs required', name: 'Your name', email: 'Email for confirmation',
+                notes: 'Requests / notes', allergies: 'Allergies / intolerances (optional)',
+                submit: 'Request booking', processing: 'Processing...',
+                error: 'The request could not be sent.', confirmedTitle: 'Booking confirmed!',
+                confirmedMessage: 'Your booking has been confirmed. We look forward to welcoming you!',
+                pendingTitle: 'Request received', pendingMessage: 'Thank you. We will review your request and reply by email shortly.',
+                notesPlaceholder: 'For example a window seat, quiet area, or corner table.',
+                allergyPlaceholder: 'Only provide this information if it is required for the booking.',
+                namePlaceholder: 'Full name', person: 'person', people: 'people', morePeople: '8+ people',
+                footer: 'Secure online booking with SmartBooking.', privacyLink: 'Privacy', again: 'Make another booking'
+            }
+        };
+
+        function applyWidgetLanguage(language) {
+            const lang = language === 'en' ? 'en' : 'de';
+            const t = widgetTranslations[lang];
+            document.documentElement.lang = lang;
+            document.getElementById('booking-subtitle').textContent = t.subtitle;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) el.textContent = t[key];
+            });
+            document.getElementById('submit-btn').textContent = t.submit;
+            const allergyText = document.getElementById('allergy-consent-text');
+            const privacyText = document.getElementById('privacy-text');
+            const privacyInfo = document.getElementById('privacy-info');
+            document.getElementById('guest_notes').placeholder = t.notesPlaceholder;
+            document.getElementById('allergy_info').placeholder = t.allergyPlaceholder;
+            document.getElementById('guest_name').placeholder = t.namePlaceholder;
+            document.getElementById('widget-footer-note').textContent = t.footer;
+            document.getElementById('widget-privacy-link').textContent = t.privacyLink;
+            document.getElementById('success-again').textContent = t.again;
+            const guestSelect = document.getElementById('num_guests');
+            Array.from(guestSelect.options).forEach(option => {
+                const value = Number(option.value);
+                option.textContent = value === 8 ? t.morePeople : `${value} ${value === 1 ? t.person : t.people}`;
+            });
+            if (lang === 'en') {
+                allergyText.textContent = 'I explicitly consent to this voluntary health information being processed only to safely fulfil my booking. I may withdraw this consent for the future at any time.';
+                privacyText.innerHTML = 'I have read the privacy information. My booking data is processed to handle and fulfil the booking under Art. 6(1)(b) GDPR and is deleted or anonymised after {{ default_retention_days }} days. Further information is available in the <a href="/datenschutz" target="_blank" rel="noopener">privacy policy</a>.';
+                privacyInfo.textContent = 'Please only provide information required for the booking. Allergy, intolerance, or accessibility information is voluntary. The venue is responsible for processing. Privacy notice version: {{ privacy_notice_version }}.';
+            } else {
+                allergyText.textContent = 'Ich willige ausdrücklich ein, dass {{ client.company_name }} diese freiwillige Gesundheitsangabe ausschließlich zur sicheren Durchführung meiner Reservierung verarbeitet. Ich kann die Einwilligung jederzeit für die Zukunft widerrufen.';
+                privacyText.innerHTML = 'Ich habe die Datenschutzhinweise zur Verarbeitung meiner Reservierungsdaten zur Kenntnis genommen. Die Verarbeitung erfolgt zur Bearbeitung und Durchführung meiner Reservierung nach Art. 6 Abs. 1 lit. b DSGVO. Die Daten werden nach {{ default_retention_days }} Tagen gelöscht oder anonymisiert. Weitere Informationen stehen in der <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.';
+                privacyInfo.textContent = 'Bitte geben Sie nur Informationen an, die für die Reservierung erforderlich sind. Angaben zu Allergien, Unverträglichkeiten oder besonderen Bedürfnissen sind freiwillig. Verantwortlich: {{ client.company_name }}. Hinweisversion: {{ privacy_notice_version }}.';
+            }
+        }
+
+        const languageSelect = document.getElementById('widget-language');
+        const initialLanguage = (navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'de';
+        languageSelect.value = initialLanguage;
+        languageSelect.addEventListener('change', () => applyWidgetLanguage(languageSelect.value));
+        applyWidgetLanguage(initialLanguage);
+
+        const childrenInput = document.getElementById('num_children');
+        const highChairsInput = document.getElementById('high_chairs');
+        childrenInput.addEventListener('input', () => {
+            const children = Math.max(0, parseInt(childrenInput.value) || 0);
+            highChairsInput.max = String(children);
+            if ((parseInt(highChairsInput.value) || 0) > children) highChairsInput.value = String(children);
+        });
+
+        const allergyInput = document.getElementById('allergy_info');
+        const allergyConsent = document.getElementById('allergy_consent');
+        const allergyConsentWrap = document.getElementById('allergy-consent-wrap');
+        allergyInput.addEventListener('input', () => {
+            const hasAllergyInfo = allergyInput.value.trim().length > 0;
+            allergyConsentWrap.style.display = hasAllergyInfo ? 'flex' : 'none';
+            allergyConsent.required = hasAllergyInfo;
+            if (!hasAllergyInfo) allergyConsent.checked = false;
+        });
+
+        document.getElementById('widget-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const errDiv = document.getElementById('error-message');
+            if (errDiv) errDiv.style.display = 'none';
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.textContent = widgetTranslations[document.documentElement.lang === 'en' ? 'en' : 'de'].processing;
+
+            const payload = {
+                slug: '{{ client.slug }}',
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value,
+                guests: parseInt(document.getElementById('num_guests').value),
+                children: parseInt(document.getElementById('num_children').value) || 0,
+                high_chairs: parseInt(document.getElementById('high_chairs').value) || 0,
+                name: document.getElementById('guest_name').value,
+                email: document.getElementById('guest_email').value,
+                notes: document.getElementById('guest_notes').value,
+                allergy_info: document.getElementById('allergy_info').value,
+                allergy_consent: document.getElementById('allergy_consent').checked,
+                locale: document.documentElement.lang === 'en' ? 'en' : 'de',
+                privacy_acknowledged: document.getElementById('privacy_acknowledged').checked
+            };
+
+            try {
+                const res = await fetch('/api/widget-book', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.error || widgetTranslations[payload.locale].error);
+                }
+
+                document.getElementById('booking-form-wrap').style.display = 'none';
+                document.getElementById('success-screen').style.display = 'block';
+
+                if (data.status === 'confirmed') {
+                    document.getElementById('status-icon').innerHTML = '✨';
+                    document.getElementById('success-title').innerText = widgetTranslations[payload.locale].confirmedTitle;
+                    document.getElementById('success-msg').innerText = widgetTranslations[payload.locale].confirmedMessage;
+                } else {
+                    document.getElementById('status-icon').innerHTML = '🕒';
+                    document.getElementById('success-title').innerText = widgetTranslations[payload.locale].pendingTitle;
+                    document.getElementById('success-msg').innerText = widgetTranslations[payload.locale].pendingMessage;
+                }
+
+            } catch (err) {
+                const errDiv = document.getElementById('error-message');
+                if (errDiv) {
+                    errDiv.innerText = err.message || "Verbindung fehlgeschlagen. Bitte versuchen Sie es später erneut.";
+                    errDiv.style.display = 'block';
+                    errDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    alert(err.message || "Verbindung fehlgeschlagen. Bitte versuchen Sie es später erneut.");
+                }
+                btn.disabled = false;
+                btn.innerHTML = ACTION_NOUN + ' anfragen';
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entwicklungs-Testcenter | SmartBooking</title>
+    <style>
+        :root {
+            --bg: #14171a;
+            --surface: #1c2023;
+            --surface-card: #242a2d;
+            --border: rgba(228, 233, 235, 0.10);
+            --text: #eef1f2;
+            --text-dim: #98a1a4;
+            --accent: #1fc3d6;
+            --accent-2: #5bdcec;
+            --accent-ink: #04252e;
+            --accent-gradient: linear-gradient(135deg, #1fc3d6, #0e7c93);
+            --accent-soft: rgba(31, 195, 214, 0.1);
+            --error: #ff4757;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --font-h: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+            --font-b: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg); color: var(--text); font-family: var(--font-b); min-height: 100vh; padding: 4rem 2rem; }
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header { margin-bottom: 3rem; }
+        h1 { font-family: var(--font-h); font-size: 2.5rem; font-weight: 500; letter-spacing: -1.5px; margin-bottom: 0.5rem; }
+        .dev-badge { background: var(--error); color: #fff; padding: 0.4rem 1rem; border-radius: 100px; font-size: 0.75rem; font-weight: 500; display: inline-block; margin-bottom: 1rem; text-transform: uppercase; }
+
+        .test-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+        .card { background: var(--surface-card); border: 1px solid var(--border); padding: 2rem; border-radius: 24px; position: relative; }
+        .card-title { font-family: var(--font-h); font-size: 1.25rem; font-weight: 500; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+        
+        .card-ai { grid-column: span 2; border: 2px solid var(--accent); }
+        .ai-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        
+        textarea { 
+            width: 100%; height: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; 
+            color: #fff; padding: 1rem; font-family: inherit; font-size: 0.95rem; resize: none; margin-bottom: 1rem; outline: none;
+        }
+        textarea:focus { border-color: var(--accent); }
+
+        .btn-group { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+        .btn { 
+            background: var(--surface); color: #fff; border: 1px solid var(--border); padding: 0.75rem 1.25rem; border-radius: 12px; 
+            font-size: 0.85rem; font-weight: 400; cursor: pointer; transition: 0.2s; text-decoration: none; display: inline-block;
+            text-align: center;
+        }
+        .btn:hover { background: var(--accent-soft); border-color: var(--accent); transform: translateY(-2px); }
+        .btn-primary { background: var(--accent); border-color: var(--accent); }
+        .btn-success { background: var(--success); border-color: var(--success); }
+        .btn-danger { color: var(--error); border-color: rgba(255, 71, 87, 0.2); }
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.7rem; }
+
+        .result-panel { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; min-height: 200px; }
+        .result-item { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+        .result-item:last-child { border: none; }
+        .result-label { color: var(--text-dim); }
+        .result-val { font-weight: 400; }
+        
+        pre { background: #000; padding: 10px; border-radius: 8px; font-size: 0.75rem; white-space: pre-wrap; margin-top: 10px; border: 1px solid var(--border); }
+
+        .status-badge { padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.7rem; font-weight: 500; text-transform: uppercase; }
+        .status-active { background: var(--success); color: #fff; }
+        .status-pending { background: var(--warning); color: #fff; }
+        .status-suspended { background: var(--error); color: #fff; }
+
+        .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); padding: 1rem 2rem; border-radius: 100px; font-weight: 400; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 1000; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(-10px); }
+    </style>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+<script nonce="{{ nonce }}">
+(function() {
+    const _origFetch = window.fetch;
+    window.fetch = function(url, options) {
+        options = options || {};
+        const method = (options.method || 'GET').toUpperCase();
+        if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+            if (csrfToken) {
+                options.headers = options.headers || {};
+                if (options.headers instanceof Headers) {
+                    if (!options.headers.has('X-CSRFToken')) options.headers.set('X-CSRFToken', csrfToken);
+                } else {
+                    if (!options.headers['X-CSRFToken']) options.headers['X-CSRFToken'] = csrfToken;
+                }
+            }
+        }
+        return _origFetch.call(this, url, options);
+    };
+})();
+</script>
+
+    <div class="container">
+        <header>
+            <div class="dev-badge">Nur lokale Entwicklung</div>
+            <h1>Entwicklungs-Testcenter</h1>
+            <p style="color: var(--text-dim);">Zentrale Steuerung für SaaS-Logik und Simulationen.</p>
+        </header>
+
+        <div class="test-grid">
+            
+            <!-- 1. DEMO MANAGEMENT -->
+            <section class="card">
+                <h2 class="card-title">🏭 Demo Management</h2>
+                <div class="btn-group">
+                    <button onclick="apiAction('/dev/create-demo-client')" class="btn btn-primary" style="flex:1;">Demo-Kunde erstellen/laden</button>
+                    <button onclick="apiAction('/dev/reset-demo-client')" class="btn btn-danger">Demo zurücksetzen</button>
+                </div>
+                <div class="btn-group" style="margin-top: 1rem;">
+                    <button onclick="loginAsCustomer()" class="btn btn-success" style="flex:1;">Als Demo-Kunde testen</button>
+                </div>
+            </section>
+
+            <!-- 2. NAVIGATION -->
+            <section class="card">
+                <h2 class="card-title">🚀 Navigation</h2>
+                <div class="btn-group">
+                    <a href="/terminal" class="btn btn-primary" style="flex:1;">Dashboard öffnen</a>
+                    <a href="/bookings" class="btn" style="flex:1;">Buchungen öffnen</a>
+                </div>
+                <div class="btn-group" style="margin-top: 1rem;">
+                    <a href="/buchen/{{ client.slug if client else 'demo' }}" target="_blank" class="btn" style="flex:1;">Öffentlicher Buchungslink</a>
+                </div>
+            </section>
+
+            <!-- 3. TEST BUCHUNGEN -->
+            <section class="card">
+                <h2 class="card-title">📅 Testbuchungen</h2>
+                <div class="btn-group">
+                    <button onclick="createBooking('confirmed')" class="btn btn-sm">Bestätigt (Confirmed)</button>
+                    <button onclick="createBooking('pending')" class="btn btn-sm">Anfrage (Pending)</button>
+                    <button onclick="createBooking('cancelled')" class="btn btn-sm">Storniert (Cancelled)</button>
+                </div>
+                <p style="font-size: 0.7rem; color: var(--text-dim); margin-top: 1rem;">Erstellt eine fiktive Buchung für heute Abend 19:00 Uhr.</p>
+            </section>
+
+            <!-- 4. KUNDEN STATUS -->
+            <section class="card">
+                <h2 class="card-title">💳 Kunden-Status</h2>
+                <div class="btn-group">
+                    <button onclick="setStatus('active')" class="btn btn-sm btn-success">Active</button>
+                    <button onclick="setStatus('pending_payment')" class="btn btn-sm">Pending Payment</button>
+                    <button onclick="setStatus('suspended')" class="btn btn-sm btn-danger">Suspended</button>
+                </div>
+                <div class="result-item" style="margin-top: 1.5rem;"><span class="result-label">Aktueller Status:</span> <span class="status-badge status-{{ client.status if client else 'active' }}">{{ client.status if client else '-' }}</span></div>
+            </section>
+
+            <!-- 5. LOCAL EXTRACT STATUS -->
+            <section class="card" style="border: 1px solid var(--primary);">
+                <h2 class="card-title" style="color: var(--primary);">🤖 Lokale JSON-Extraktion aktiv</h2>
+                <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 1.5rem;">
+                    Das System nutzt ausschließlich <strong>lokale Extraktion</strong>. Es wird kein OpenAI API-Key benötigt. 
+                    E-Mails werden lokal per Regel-Parser/Ollama in JSON umgewandelt.
+                </p>
+                
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.8rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>System:</span>
+                        <code style="color: var(--primary);">SmartBooking Local-AI</code>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>OpenAI:</span>
+                        <span style="color: var(--error);">Deaktiviert / Entfernt</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Kosten:</span>
+                        <span style="color: var(--success);">0€ (Autark)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. E-MAIL KI TESTER (FULL WIDTH) -->
+            <section class="card card-ai">
+                <h2 class="card-title">🤖 KI E-Mail Simulator</h2>
+                <div class="ai-layout">
+                    <div>
+                        <textarea id="emailAiTestInput" placeholder="Hier E-Mail Text einfügen..."></textarea>
+                        <div class="btn-group" style="margin-bottom: 1.5rem;">
+                            <button onclick="setMailExample(1)" class="btn btn-sm">Reservierung</button>
+                            <button onclick="setMailExample(2)" class="btn btn-sm">Stornierung</button>
+                            <button onclick="setMailExample(3)" class="btn btn-sm">Umbuchung</button>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <button onclick="runEmailTest('analyze_only')" class="btn" style="background: var(--bg-card); border: 1px solid var(--accent); color: var(--accent);">🔍 Nur analysieren</button>
+                            <button onclick="runEmailTest('save_test_booking')" class="btn btn-primary">💾 Analysieren & als Testbuchung speichern</button>
+                        </div>
+                    </div>
+                    <div id="emailAiTestResult" class="result-panel">
+                        <div id="ai-placeholder" style="text-align:center; padding-top: 2rem; color: var(--text-dim);">Ergebnis erscheint hier</div>
+                            <div id="ai-content" style="display:none;">
+                                <div class="result-item"><span class="result-label">Status:</span> <span class="result-val" id="res-status" style="font-weight: 500;">-</span></div>
+                                <div class="result-item"><span class="result-label">Intent:</span> <span class="result-val" id="res-intent">-</span></div>
+                                <div class="result-item"><span class="result-label">Entscheidung:</span> <span class="result-val" id="res-decision">-</span></div>
+                                <div class="result-item"><span class="result-label">DB-Status:</span> <span class="result-val" id="res-saved">-</span></div>
+                                 
+                                 <div style="margin-top: 1rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px; font-size: 0.75rem; border: 1px solid var(--border);">
+                                     <b style="display:block; margin-bottom: 0.5rem; color: var(--accent);">🛠️ Simulator Debug</b>
+                                     <div class="result-item"><span class="result-label">Letzter save_mode:</span> <span class="result-val" id="debug-save-mode">-</span></div>
+                                     <div class="result-item"><span class="result-label">database_booking_saved:</span> <span class="result-val" id="debug-db-saved">-</span></div>
+                                     <div class="result-item"><span class="result-label">booking_id:</span> <span class="result-val" id="debug-booking-id">-</span></div>
+                                     <div class="result-item"><span class="result-label">booking_start_dt:</span> <span class="result-val" id="debug-start-dt">-</span></div>
+                                     <div class="result-item"><span class="result-label">Geladene Kalender-URL:</span> <span class="result-val" id="debug-cal-url" style="word-break: break-all;">-</span></div>
+                                     <div class="result-item"><span class="result-label">Gerenderte Buchungen:</span> <span class="result-val" id="debug-render-count">-</span></div>
+                                 </div>
+
+                             <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05);">
+                                 <button onclick="deleteTestBookings()" class="btn" style="background: #ff4757; width: 100%; color: white;">🗑️ Alle Testbuchungen löschen (source=email_test)</button>
+                             </div>
+
+                             <div style="margin-top: 1rem;">
+                                 <span class="result-label" style="font-size: 0.7rem;">Kürzliche Buchungen (letzte 10):</span>
+                                 <div id="res-recent-list" style="font-size: 0.65rem; margin-top: 0.5rem; max-height: 150px; overflow-y: auto;">
+                                     <div style="color: var(--text-dim);">Lade...</div>
+                                 </div>
+                             </div>
+
+                             <div style="margin-top: 1rem;">
+                                 <span class="result-label" style="font-size: 0.7rem;">Extrahierte JSON-Daten:</span>
+                                 <pre id="res-json" style="max-height: 200px; overflow-y: auto; margin-top: 0.5rem;"></pre>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Aktion erfolgreich!</div>
+
+    <script nonce="{{ nonce }}">
+        let currentCalendarDate = new Date().toISOString().split('T')[0];
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            if (t) {
+                t.innerText = msg;
+                t.classList.add('show');
+                setTimeout(() => { if (t) t.classList.remove('show'); }, 3000);
+            }
+        }
+
+        async function loadBookings(date) {
+            const url = `/api/bookings?date=${date}`;
+            safeSetText('debug-cal-url', url);
+            
+            try {
+                const response = await fetch(url);
+                const payload = await response.json();
+                console.log("BOOKINGS PAYLOAD:", payload);
+                
+                const bookings = Array.isArray(payload) ? payload : (payload.bookings || []);
+                console.log("BOOKINGS RENDERED:", bookings.length);
+                safeSetText('debug-render-count', bookings.length);
+                
+                const debug = payload.debug_stats || {};
+                const recentList = document.getElementById('res-recent-list');
+                if (recentList) {
+                    recentList.innerHTML = '';
+                    if (debug.all_recent_bookings) {
+                        debug.all_recent_bookings.forEach(r => {
+                            recentList.innerHTML += `<div style="padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">ID: ${r.id} | CID: ${r.client_id} | Start: ${r.start_dt} | Status: ${r.status}</div>`;
+                        });
+                    }
+                }
+                return bookings;
+            } catch (e) {
+                console.error("loadBookings error:", e);
+                return [];
+            }
+        }
+
+        async function apiAction(route) {
+            const r = await fetch(route, { method: 'POST' });
+            if (r.ok) {
+                showToast("Erfolgreich!");
+                setTimeout(() => location.reload(), 800);
+            }
+        }
+
+        async function setStatus(status) {
+            await fetch('/dev/set-status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            showToast("Status geändert: " + status);
+            setTimeout(() => location.reload(), 800);
+        }
+
+        async function createBooking(status) {
+            await fetch('/dev/create-test-booking', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            showToast("Testbuchung erstellt!");
+        }
+
+        async function loginAsCustomer() {
+            const r = await fetch('/dev/login-as-demo-customer', { method: 'POST' });
+            const d = await r.json();
+            if (d.success) window.location.href = d.redirect;
+        }
+
+        function setMailExample(num) {
+            const el = document.getElementById('emailAiTestInput');
+            if (!el) return;
+            const examples = {
+                1: "Hallo, ich würde gerne morgen um 19 Uhr einen Tisch für 4 Personen reservieren. Viele Grüße Max",
+                2: "Hallo, ich möchte meine Reservierung für morgen Abend stornieren.",
+                3: "Hallo, können wir statt morgen um 19 Uhr lieber um 20 Uhr kommen?"
+            };
+            el.value = examples[num];
+        }
+
+        async function runEmailTest(saveMode = 'analyze_only') {
+            const inputEl = document.getElementById('emailAiTestInput');
+            if (!inputEl) return;
+            const emailText = inputEl.value;
+            
+            if (!emailText) {
+                alert("Bitte Text eingeben");
+                return;
+            }
+
+            const placeholder = document.getElementById('ai-placeholder');
+            const content = document.getElementById('ai-content');
+            if (placeholder) placeholder.style.display = 'none';
+            if (content) content.style.display = 'block';
+            
+            safeSetText('res-status', "Verarbeite...");
+            safeSetText('res-saved', "-");
+
+            try {
+                const response = await fetch("/dev/test-email-ai", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        email_text: emailText,
+                        save_mode: saveMode
+                    })
+                });
+
+                const data = await response.json();
+                console.log("SIM RESPONSE:", data);
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || `HTTP Fehler ${response.status}`);
+                }
+
+                // UI UPDATE WRAPPED IN TRY-CATCH
+                try {
+                    updateSimulatorUI(data, saveMode);
+                } catch (uiError) {
+                    console.warn("UI update warning:", uiError);
+                }
+
+                // TOAST LOGIC (FIXED)
+                if (data.database_booking_saved === true) {
+                    showToast("Testbuchung gespeichert");
+                } else if (data.intent && data.decision) {
+                    showToast("Analyse erfolgreich – nicht gespeichert");
+                } else if (data.error) {
+                    showToast("Analyse fehlgeschlagen: " + data.error);
+                }
+
+            } catch (error) {
+                console.error("[SIM] Fehler im Ablauf:", error);
+                const statusEl = document.getElementById('res-status');
+                if (statusEl) {
+                    statusEl.innerText = "❌ Fehler: " + error.message;
+                    statusEl.style.color = "var(--error)";
+                }
+                showToast("Analyse fehlgeschlagen!");
+            }
+        }
+
+        function updateSimulatorUI(data, saveMode) {
+            // Debug fields
+            safeSetText('debug-save-mode', saveMode);
+            safeSetText('debug-db-saved', data.database_booking_saved);
+            safeSetText('debug-booking-id', data.booking_id || "null");
+            safeSetText('debug-start-dt', data.booking_start_dt || "null");
+
+            const statusEl = document.getElementById('res-status');
+            if (statusEl) {
+                if (data.database_booking_saved === true && data.booking_start_dt) {
+                    statusEl.innerText = "✅ Testbuchung gespeichert";
+                    statusEl.style.color = "var(--success)";
+                    const savedDate = data.booking_start_dt.slice(0, 10);
+                    currentCalendarDate = savedDate;
+                    loadBookings(savedDate);
+                } else if (saveMode === "save_test_booking") {
+                    statusEl.innerText = "⚠️ Nicht gespeichert. decision: " + data.decision;
+                    statusEl.style.color = "var(--warning)";
+                } else {
+                    statusEl.innerText = "🔍 Analyse erfolgreich – nicht gespeichert";
+                    statusEl.style.color = "var(--accent)";
+                }
+            }
+
+            safeSetText('res-intent', data.intent || "other");
+            safeSetText('res-decision', data.decision || "other");
+            
+            const savedEl = document.getElementById('res-saved');
+            if (savedEl) {
+                savedEl.innerText = data.database_booking_saved ? "Ja (In Datenbank)" : "Nein";
+                savedEl.style.color = data.database_booking_saved ? "var(--success)" : "var(--error)";
+            }
+            
+            // JSON data
+            const jsonEl = document.getElementById('res-json');
+            if (jsonEl) {
+                jsonEl.innerText = JSON.stringify(data.ai_data || data, null, 2);
+            }
+        }
+
+        // HELPERS FOR SAFE DOM ACCESS
+        function safeSetText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = text;
+        }
+        function safeSetHTML(id, html) {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = html;
+        }
+        function safeSetValue(id, val) {
+            const el = document.getElementById(id);
+            if (el) el.value = val;
+        }
+
+        async function deleteTestBookings() {
+            if (!confirm("Alle Buchungen mit source='email_test' wirklich löschen?")) return;
+            
+            try {
+                const response = await fetch('/dev/delete-test-bookings', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast(`${data.deleted} Testbuchungen gelöscht`);
+                    // Reload current calendar view
+                    if (typeof loadBookings === 'function') {
+                        await loadBookings(currentCalendarDate);
+                    }
+                } else {
+                    alert("Fehler: " + data.error);
+                }
+            } catch (err) {
+                alert("Fehler: " + err);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{% extends "_auth_layout.html" %}
+{% block title %}{{ 'E-Mail bestätigen' if locale == 'de' else 'Confirm email' }} | SmartBooking{% endblock %}
+{% block content %}
+{% set selected_mode = signup_mode|default('trial') %}
+
+{% if mode == 'pending' %}
+<div class="status-hero">
+    <div class="status-icon status-icon--pending" aria-hidden="true"></div>
+    <h1>{{ 'Postfach prüfen' if locale == 'de' else 'Check your inbox' }}</h1>
+    <p class="lead">
+        {% if selected_mode == 'paid' and locale == 'de' %}
+            Wenn die Adresse verwendet werden kann, erhalten Sie eine Bestätigungs-E-Mail. Danach legen Sie Ihr Passwort fest und gehen über die Tarifprüfung direkt zur sicheren Zahlung.
+        {% elif selected_mode == 'paid' %}
+            If the address can be used, you will receive a confirmation email. Then set your password and continue directly to plan review.
+        {% elif locale == 'de' %}
+            Wenn die Adresse für eine Testphase verwendet werden kann, erhalten Sie eine Bestätigungs-E-Mail. Erst nach der Bestätigung starten die kostenlosen 14 Tage.
+        {% else %}
+            If the address can be used for a trial, you will receive a confirmation email. The free 14 days start only after confirmation.
+        {% endif %}
+    </p>
+</div>
+
+{% if session.get('dev_verification_url') %}
+<div class="info-note">
+    <strong>[DEVELOPMENT Fallback] E-Mail-Bestätigungslink:</strong><br>
+    <a href="{{ session.get('dev_verification_url') }}">{{ session.get('dev_verification_url') }}</a>
+</div>
+{% endif %}
+
+<form action="/email-bestaetigen/resend" method="POST" class="form-section">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="email" value="{{ email or session.get('pending_verification_email') or '' }}">
+    <button class="button button-secondary" type="submit">
+        {{ 'Bestätigungslink erneut senden / anzeigen' if locale == 'de' else 'Resend / Show confirmation link' }}
+    </button>
+</form>
+
+<a class="button button-secondary button-spaced" href="{{ url_for('login', lang=locale) }}">{{ 'Zur Anmeldung' if locale == 'de' else 'Go to sign in' }}</a>
+
+{% elif mode == 'confirm' %}
+<ol class="flow-steps" aria-label="{{ 'Registrierungsfortschritt' if locale == 'de' else 'Registration progress' }}">
+    <li class="flow-step is-complete">{{ '1. Konto' if locale == 'de' else '1. Account' }}</li>
+    <li class="flow-step is-active">{{ '2. E-Mail' if locale == 'de' else '2. Email' }}</li>
+    <li class="flow-step">{% if selected_mode == 'paid' %}{{ '3. Zahlung' if locale == 'de' else '3. Payment' }}{% else %}{{ '3. Einrichtung' if locale == 'de' else '3. Setup' }}{% endif %}</li>
+</ol>
+<h1>{{ 'E-Mail-Adresse bestätigen' if locale == 'de' else 'Confirm email address' }}</h1>
+<p class="lead">
+    {% if selected_mode == 'paid' %}
+        {{ ('Legen Sie Ihr Passwort fest. Danach prüfen Sie den Tarif ' ~ plan.name ~ ' und wechseln zur sicheren Stripe-Zahlung.') if locale == 'de' else ('Set your password. You will then review the ' ~ plan.name ~ ' plan and continue to secure Stripe checkout.') }}
+    {% else %}
+        {{ 'Legen Sie Ihr Passwort fest. Danach beginnt Ihre kostenlose 14-Tage-Testphase und Sie gelangen zur Einrichtung.' if locale == 'de' else 'Set your password. Your free 14-day trial will then begin and you will continue to setup.' }}
+    {% endif %}
+</p>
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+        <label for="password">{{ 'Neues Passwort' if locale == 'de' else 'New password' }}</label>
+        <div class="input-with-action">
+            <input id="password" type="password" name="password" minlength="8" autocomplete="new-password" required>
+            <button class="input-action" type="button" data-password-toggle="password" data-show-label="{{ 'Anzeigen' if locale == 'de' else 'Show' }}" data-hide-label="{{ 'Verbergen' if locale == 'de' else 'Hide' }}" aria-label="{{ 'Passwort anzeigen' if locale == 'de' else 'Show password' }}" aria-controls="password" aria-pressed="false">{{ 'Anzeigen' if locale == 'de' else 'Show' }}</button>
+        </div>
+    </div>
+    <div class="field">
+        <label for="password_confirm">{{ 'Passwort wiederholen' if locale == 'de' else 'Repeat password' }}</label>
+        <div class="input-with-action">
+            <input id="password_confirm" type="password" name="password_confirm" minlength="8" autocomplete="new-password" required>
+            <button class="input-action" type="button" data-password-toggle="password_confirm" data-show-label="{{ 'Anzeigen' if locale == 'de' else 'Show' }}" data-hide-label="{{ 'Verbergen' if locale == 'de' else 'Hide' }}" aria-label="{{ 'Passwortwiederholung anzeigen' if locale == 'de' else 'Show repeated password' }}" aria-controls="password_confirm" aria-pressed="false">{{ 'Anzeigen' if locale == 'de' else 'Show' }}</button>
+        </div>
+    </div>
+    <button class="button" type="submit">{% if selected_mode == 'paid' %}{{ 'Passwort speichern und Tarif prüfen' if locale == 'de' else 'Save password and review plan' }}{% else %}{{ 'Passwort speichern und Testphase starten' if locale == 'de' else 'Save password and start trial' }}{% endif %}</button>
+</form>
+
+{% else %}
+<div class="status-hero">
+    <div class="status-icon status-icon--error" aria-hidden="true"></div>
+    <h1>{{ 'Link nicht mehr gültig' if locale == 'de' else 'Link no longer valid' }}</h1>
+    <p class="lead">{{ 'Dieser Bestätigungslink ist abgelaufen oder wurde bereits verwendet. Starten Sie die Registrierung erneut.' if locale == 'de' else 'This confirmation link has expired or has already been used. Start registration again.' }}</p>
+</div>
+<a class="button button-secondary" href="{{ url_for('start_trial', lang=locale) }}">{{ 'Zur Registrierung' if locale == 'de' else 'Go to registration' }}</a>
+{% endif %}
+{% endblock %}

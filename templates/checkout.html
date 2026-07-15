@@ -1,0 +1,94 @@
+{% extends "_auth_layout.html" %}
+{% block title %}{{ 'Tarif bestätigen' if locale == 'de' else 'Confirm plan' }} | SmartBooking{% endblock %}
+{% block shell_class %}flow-shell--wide{% endblock %}
+{% block panel_class %}flow-panel--flush{% endblock %}
+{% block content %}
+<div class="checkout-layout">
+    <section class="checkout-main">
+        <ol class="flow-steps" aria-label="{{ 'Zahlungsfortschritt' if locale == 'de' else 'Payment progress' }}">
+            <li class="flow-step is-complete">{{ '1. Konto' if locale == 'de' else '1. Account' }}</li>
+            <li class="flow-step is-active">{{ '2. Tarif' if locale == 'de' else '2. Plan' }}</li>
+            <li class="flow-step">3. Stripe</li>
+        </ol>
+
+        <span class="eyebrow">{{ 'Abonnement' if locale == 'de' else 'Subscription' }}</span>
+        <h1>{{ 'Tarif bestätigen' if locale == 'de' else 'Confirm your plan' }}</h1>
+        <p class="lead">{{ 'Prüfen Sie Tarif und Restaurantkonto. Ihre Zahlungsdaten geben Sie erst auf der nächsten, von Stripe bereitgestellten Seite ein.' if locale == 'de' else 'Review your plan and restaurant account. You enter payment details only on the next page provided by Stripe.' }}</p>
+
+        {% if stripe_mode == 'test' %}
+        <div class="sandbox-banner" role="status">
+            <span class="sandbox-badge">Stripe Sandbox</span>
+            <div>
+                <strong>{{ 'Testmodus aktiv' if locale == 'de' else 'Test mode active' }}</strong>
+                <span>{{ 'Es wird kein echtes Geld abgebucht. Der Hauptbutton öffnet den echten Stripe-Testcheckout.' if locale == 'de' else 'No real money will be charged. The primary button opens the real Stripe test checkout.' }}</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <span class="field-label">{{ 'Tarif auswählen' if locale == 'de' else 'Choose plan' }}</span>
+        <nav class="plan-picker" aria-label="{{ 'Tarif auswählen' if locale == 'de' else 'Choose plan' }}">
+            {% for available_plan in plans %}
+                <a class="plan-option" href="{{ url_for('subscribe', plan_id=available_plan.id, lang=locale) }}" aria-current="{{ 'true' if available_plan.id == plan.id else 'false' }}">
+                    <strong>{{ available_plan.name }}</strong>
+                    <span>{{ available_plan.price }} € / {{ 'Monat' if locale == 'de' else 'month' }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+
+        <dl class="account-summary">
+            <div class="account-summary-row">
+                <dt>{{ 'Restaurant' if locale == 'de' else 'Restaurant' }}</dt>
+                <dd>{{ current_client.company_name }}</dd>
+            </div>
+            <div class="account-summary-row">
+                <dt>{{ 'Login-E-Mail' if locale == 'de' else 'Login email' }}</dt>
+                <dd>{{ current_client.login_email }}</dd>
+            </div>
+        </dl>
+
+        <form action="{{ url_for('process_checkout') }}" method="POST" data-checkout-form {% if is_dev %}novalidate{% endif %}>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="plan_id" value="{{ plan.id }}">
+            <input type="hidden" name="email" value="{{ current_client.login_email }}">
+            <input type="hidden" name="company_name" value="{{ current_client.company_name }}">
+            <input type="hidden" name="locale" value="{{ locale }}">
+            <input type="hidden" name="bypass" value="false">
+
+            <button class="button" type="submit" data-loading-label="{{ 'Stripe wird geöffnet …' if locale == 'de' else 'Opening Stripe …' }}">{% if stripe_mode == 'test' %}{{ 'Stripe-Testcheckout öffnen' if locale == 'de' else 'Open Stripe test checkout' }}{% else %}{{ 'Weiter zu Stripe' if locale == 'de' else 'Continue to Stripe' }}{% endif %}</button>
+
+            {% if is_dev %}
+                <button class="button button-secondary button-spaced" type="submit" data-bypass-checkout data-loading-label="{{ 'Konto wird aktiviert …' if locale == 'de' else 'Activating account …' }}">{{ 'Nur Oberfläche testen, ohne Stripe' if locale == 'de' else 'Test interface only, without Stripe' }}</button>
+            {% endif %}
+        </form>
+
+        <div class="security-strip" aria-label="{{ 'Hinweise zum Bezahlvorgang' if locale == 'de' else 'Checkout information' }}">
+            <span>{% if stripe_mode == 'test' %}Stripe Sandbox{% else %}{{ 'Zahlung bei Stripe' if locale == 'de' else 'Payment at Stripe' }}{% endif %}</span>
+            <span>{{ 'Monatlich kündbar' if locale == 'de' else 'Cancel monthly' }}</span>
+            <span>{{ 'Keine Kartendaten bei SmartBooking' if locale == 'de' else 'No card data at SmartBooking' }}</span>
+        </div>
+    </section>
+
+    <aside class="checkout-summary" aria-label="{{ 'Bestellübersicht' if locale == 'de' else 'Order summary' }}">
+        <span class="eyebrow">{{ 'Ihre Auswahl' if locale == 'de' else 'Your selection' }}</span>
+        <div class="price-line">
+            <strong>{{ plan.name }}</strong>
+            <span class="price-line-price">{{ plan.price }} € <small>/ {{ 'Monat' if locale == 'de' else 'month' }}</small></span>
+        </div>
+
+        <ul class="benefit-list">
+            <li>{% if plan.quota == 'unlimited' %}{{ 'Unbegrenzte KI-E-Mails' if locale == 'de' else 'Unlimited AI emails' }}{% else %}{{ plan.quota }} {{ 'KI-E-Mails pro Monat' if locale == 'de' else 'AI emails per month' }}{% endif %}</li>
+            <li>{{ 'Automatische Reservierungs- und Stornierungserkennung' if locale == 'de' else 'Automatic booking and cancellation detection' }}</li>
+            <li>{{ 'Kapazitätsprüfung mit echten Restauranttischen' if locale == 'de' else 'Capacity checks with real restaurant tables' }}</li>
+            <li>{{ 'Reservierungszentrale und persönlicher Buchungslink' if locale == 'de' else 'Booking center and personal booking link' }}</li>
+        </ul>
+
+        <div class="info-note">
+            {% if locale == 'de' %}
+                {% if stripe_mode == 'test' %}<strong>Sandbox:</strong> Dieser Durchlauf erzeugt ausschließlich Stripe-Testdaten und keine echte Belastung. {% endif %}Die Abrechnung erfolgt monatlich. Auf der Stripe-Seite sehen Sie den endgültigen Betrag, bevor Sie zahlungspflichtig abschließen. Zahlungsdaten verarbeitet ausschließlich Stripe. Es gelten die <a href="/agb" target="_blank" rel="noopener">AGB</a> und der <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzhinweis</a>.
+            {% else %}
+                {% if stripe_mode == 'test' %}<strong>Sandbox:</strong> This run creates Stripe test data only and no real charge. {% endif %}Billing is monthly. Stripe shows the final amount before you complete the paid order. Payment data is processed exclusively by Stripe. The <a href="/agb" target="_blank" rel="noopener">terms</a> and <a href="/datenschutz" target="_blank" rel="noopener">privacy notice</a> apply.
+            {% endif %}
+        </div>
+    </aside>
+</div>
+{% endblock %}

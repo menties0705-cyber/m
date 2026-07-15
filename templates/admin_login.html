@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Login - SmartBooking</title>
+    <style>
+        :root {
+            --bg: #14171a;
+            --surface: #1c2023;
+            --text: #eef1f2;
+            --text-dim: #98a1a4;
+            --accent: #1fc3d6;
+            --accent-2: #5bdcec;
+            --accent-ink: #04252e;
+            --accent-gradient: linear-gradient(135deg, #1fc3d6, #0e7c93); /* Modern Violet for SuperAdmin */
+            --border: rgba(228, 233, 235, 0.10);
+            --font-h: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+            --font-b: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-b);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background-image: radial-gradient(circle at 50% 0%, rgba(31, 195, 214, 0.08) 0%, transparent 70%);
+        }
+
+        .login-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 4rem;
+            border-radius: 40px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle glowing background border glow for admin */
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, var(--accent), #1fc3d6);
+            z-index: -1;
+            border-radius: 42px;
+            opacity: 0.15;
+            filter: blur(10px);
+        }
+
+        .logo { font-family: var(--font-h); font-size: 1.8rem; font-weight: 500; margin-bottom: 2rem; text-decoration: none; color: #fff; display: block; }
+        .logo span { color: var(--accent); background: linear-gradient(120deg, #5bdcec, #1fc3d6); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+        h2 { font-family: var(--font-h); font-size: 1.8rem; font-weight: 500; margin-bottom: 0.5rem; letter-spacing: -1px; }
+        p { color: var(--text-dim); margin-bottom: 2.5rem; font-size: 0.95rem; }
+
+        .field { text-align: left; margin-bottom: 1.5rem; }
+        label { display: block; font-size: 0.75rem; font-weight: 500; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 0.5rem; }
+        
+        input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            font-family: var(--font-b);
+            font-size: 1rem;
+            color: #fff;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus { border-color: var(--accent); background: rgba(255,255,255,0.06); box-shadow: 0 0 15px rgba(31, 195, 214, 0.1); }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--accent);
+            color: var(--accent-ink);
+            border: none;
+            padding: 1.2rem;
+            border-radius: 14px;
+            font-family: var(--font-h);
+            font-weight: 500;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 1rem;
+            box-shadow: 0 10px 25px rgba(31, 195, 214, 0.2);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 35px rgba(31, 195, 214, 0.3); }
+
+        .messages {
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <a href="/" class="logo">Smart<span>Booking</span></a>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="messages">
+            {% for category, message in messages %}
+              <div>{{ message }}</div>
+            {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <h2>Super-Admin Login</h2>
+        <p>Geben Sie Ihre Anmeldedaten ein, um auf das System-Dashboard zuzugreifen.</p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="field">
+                <label>Admin E-Mail</label>
+                <input type="email" name="email" placeholder="ihre@email.de" autocomplete="username" required>
+            </div>
+            
+            <div class="field">
+                <label>Passwort</label>
+                <div style="position: relative; display: flex; align-items: center; width: 100%;">
+                    <input type="password" name="password" id="password" placeholder="••••••••" autocomplete="current-password" required style="padding-right: 3rem !important;">
+                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('password', this)" aria-label="Passwort anzeigen" style="position: absolute; right: 1rem; background: none; border: none; color: var(--text-dim); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px; outline: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-dim)'">
+                        <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-primary">Einloggen</button>
+        </form>
+        <div style="margin-top:1rem; text-align:center;"><a href="/passwort-vergessen" style="color:var(--accent); text-decoration:none; font-size:.88rem;">Passwort vergessen?</a></div>
+    </div>
+
+    <script nonce="{{ nonce }}">
+        function togglePasswordVisibility(inputId, button) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const eyeOpen = button.querySelector('.eye-open');
+            const eyeClosed = button.querySelector('.eye-closed');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (eyeOpen) eyeOpen.style.display = 'none';
+                if (eyeClosed) eyeClosed.style.display = 'block';
+                button.setAttribute('aria-label', 'Passwort verbergen');
+            } else {
+                input.type = 'password';
+                if (eyeOpen) eyeOpen.style.display = 'block';
+                if (eyeClosed) eyeClosed.style.display = 'none';
+                button.setAttribute('aria-label', 'Passwort anzeigen');
+            }
+        }
+    </script>
+</body>
+</html>

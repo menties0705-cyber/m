@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti Gravity | Booking Orchestrator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h1>Anti Gravity</h1>
+            </div>
+            <div class="status-badge">
+                <span class="pulse"></span>
+                System Online
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="chat-container">
+                <div class="chat-history" id="chatHistory">
+                    <div class="message system-message">
+                        <div class="avatar system-avatar"></div>
+                        <div class="message-content">
+                            <p>Willkommen beim Anti Gravity Booking Orchestrator.</p>
+                            <p class="subtitle">Lokale Intelligenz. Make.com als zustandsloser Executor.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Orchestrator Live State (hidden by default) -->
+                <div class="orchestrator-state" id="orchestratorState">
+                    <div class="state-header">
+                        <span class="engine-badge">Engine Active</span>
+                        <span id="stateTitle">Processing</span>
+                    </div>
+                    <div class="state-steps">
+                        <div class="step" id="stepReasoning">
+                            <div class="step-icon">1</div>
+                            <div class="step-text">Reasoning (o1)</div>
+                        </div>
+                        <div class="step" id="stepConflict">
+                            <div class="step-icon">2</div>
+                            <div class="step-text">Conflict Det.</div>
+                        </div>
+                        <div class="step" id="stepExtraction">
+                            <div class="step-icon">3</div>
+                            <div class="step-text">Extraction</div>
+                        </div>
+                    </div>
+                    
+                    <div class="payload-preview" id="payloadPreview">
+                        <pre><code id="jsonOutput"></code></pre>
+                    </div>
+                </div>
+
+                <div class="chat-input-wrapper">
+                    <input type="text" id="userInput" placeholder="Buche mir einen Termin für Dienstag 10 Uhr..." autocomplete="off" />
+                    <button id="sendBtn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="/static/script.js" nonce="{{ nonce }}"></script>
+</body>
+</html>

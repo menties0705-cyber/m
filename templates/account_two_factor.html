@@ -1,0 +1,38 @@
+{% extends "_auth_layout.html" %}
+{% block title %}{{ 'Kontosicherheit' if locale == 'de' else 'Account security' }} | SmartBooking{% endblock %}
+{% block content %}
+    <h1>{{ 'Zwei-Faktor-Anmeldung' if locale == 'de' else 'Two-factor sign-in' }}</h1>
+    {% if enabled %}
+        <p class="lead">{{ 'Ihr Konto ist zusätzlich mit einer Authenticator-App geschützt.' if locale == 'de' else 'Your account is additionally protected with an authenticator app.' }}</p>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="locale" value="{{ locale }}">
+            <input type="hidden" name="action" value="disable">
+            <div class="field">
+                <label for="password">{{ 'Aktuelles Passwort' if locale == 'de' else 'Current password' }}</label>
+                <div class="input-with-action"><input id="password" name="password" type="password" autocomplete="current-password" required><button class="input-action" type="button" data-password-toggle="password" data-show-label="{{ 'Anzeigen' if locale == 'de' else 'Show' }}" data-hide-label="{{ 'Verbergen' if locale == 'de' else 'Hide' }}" aria-label="{{ 'Passwort anzeigen' if locale == 'de' else 'Show password' }}" aria-controls="password" aria-pressed="false">{{ 'Anzeigen' if locale == 'de' else 'Show' }}</button></div>
+            </div>
+            <div class="field">
+                <label for="code">{{ 'Code aus der Authenticator-App' if locale == 'de' else 'Code from authenticator app' }}</label>
+                <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+            </div>
+            <button class="btn" type="submit">{{ 'Zwei-Faktor-Anmeldung deaktivieren' if locale == 'de' else 'Disable two-factor sign-in' }}</button>
+        </form>
+    {% else %}
+        <p class="lead">{{ 'Scannen Sie den QR-Code und bestätigen Sie die Einrichtung mit dem sechsstelligen Code.' if locale == 'de' else 'Scan the QR code and confirm setup with the six-digit code.' }}</p>
+        <img class="qr" src="{{ qr_data }}" alt="QR-Code für Authenticator-App">
+        <p class="hint">{{ 'Manueller Schlüssel:' if locale == 'de' else 'Manual key:' }}</p>
+        <p class="secret">{{ manual_secret }}</p>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="locale" value="{{ locale }}">
+            <input type="hidden" name="action" value="enable">
+            <div class="field">
+                <label for="code">{{ 'Code aus der Authenticator-App' if locale == 'de' else 'Code from authenticator app' }}</label>
+                <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+            </div>
+            <button class="btn" type="submit">{{ 'Schutz aktivieren' if locale == 'de' else 'Enable protection' }}</button>
+        </form>
+    {% endif %}
+    <div class="links"><a href="/terminal#settings">{{ 'Zurück zu den Einstellungen' if locale == 'de' else 'Back to settings' }}</a></div>
+{% endblock %}

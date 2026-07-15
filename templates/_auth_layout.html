@@ -1,0 +1,42 @@
+{% set ui_locale = locale|default('de') %}
+<!DOCTYPE html>
+<html lang="{{ ui_locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartBooking{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='account-flow.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body class="account-flow {% block body_class %}{% endblock %}">
+    <div class="flow-shell {% block shell_class %}{% endblock %}">
+        <header class="flow-header">
+            <a class="brand" href="/">Smart<span>Booking</span></a>
+            <nav class="language-switch" aria-label="Language">
+                <a href="{{ localized_current_url('de') }}" aria-current="{{ 'true' if ui_locale == 'de' else 'false' }}">Deutsch</a>
+                <a href="{{ localized_current_url('en') }}" aria-current="{{ 'true' if ui_locale == 'en' else 'false' }}">English</a>
+            </nav>
+        </header>
+
+        <main class="flow-panel {% block panel_class %}{% endblock %}">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category if category else 'message' }}" role="{{ 'alert' if category in ('error', 'danger') else 'status' }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="flow-footer">
+            <span>{{ 'Konto und Abrechnung' if ui_locale == 'de' else 'Account and billing' }}</span>
+            <nav class="flow-footer-links" aria-label="{{ 'Rechtliche Informationen' if ui_locale == 'de' else 'Legal information' }}">
+                <a href="/impressum">{{ 'Impressum' if ui_locale == 'de' else 'Legal notice' }}</a>
+                <a href="/datenschutz">{{ 'Datenschutz' if ui_locale == 'de' else 'Privacy' }}</a>
+                <a href="/agb">{{ 'AGB' if ui_locale == 'de' else 'Terms' }}</a>
+            </nav>
+        </footer>
+    </div>
+    <script nonce="{{ nonce }}" src="{{ url_for('static', filename='account-flow.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

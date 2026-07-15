@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSGVO Gast-Auskunft & Datenverwaltung | SmartBooking</title>
+    <style>
+        :root {
+            --bg-color: #eef1f2;
+            --card-bg: #ffffff;
+            --text-color: #29261b;
+            --text-muted: #6e6a5e;
+            --border-color: #e7e3d8;
+            --accent-color: #1fc3d6;
+            --accent-hover: #0e7c93;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --success-color: #10b981;
+            --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-title: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            line-height: 1.5;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, #1fc3d6 0%, #0e7c93 100%);
+            color: #ffffff;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-section h1 {
+            font-family: var(--font-title);
+            font-size: 1.85rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-section p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .flash-messages {
+            margin-bottom: 1.5rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .alert-error {
+            background-color: #fef2f2;
+            border: 1px solid #fee2e2;
+            color: #991b1b;
+        }
+
+        .alert-success {
+            background-color: #f0fdf4;
+            border: 1px solid #dcfce7;
+            color: #166534;
+        }
+
+        .search-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .search-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .search-group {
+                grid-template-columns: 1fr auto;
+            }
+        }
+
+        .input-text {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-family: var(--font-ui);
+            font-size: 0.95rem;
+            color: var(--text-color);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-text:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(31, 195, 214, 0.1);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-family: var(--font-ui);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: #ffffff;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn-outline:hover {
+            background-color: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .results-section {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-header h2 {
+            font-family: var(--font-title);
+            font-size: 1.35rem;
+            font-weight: 600;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background-color: #f9fafb;
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .kpi-card .value {
+            font-family: var(--font-title);
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .kpi-card .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .pseudonym-box {
+            background-color: #f6efe8;
+            border: 1px solid #e7e3d8;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #7a4a35;
+            margin-bottom: 2rem;
+            word-break: break-all;
+        }
+
+        h3.section-title {
+            font-family: var(--font-title);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-color);
+            border-left: 3px solid var(--accent-color);
+            padding-left: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        tr:hover td {
+            background-color: #fafbfc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border-radius: 4px;
+        }
+
+        .badge-active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-erased {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-cancelled {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                font-size: 10pt;
+            }
+
+            .container {
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+
+            .back-link,
+            .search-card,
+            .alert,
+            .action-bar,
+            form {
+                display: none !important;
+            }
+
+            .header-section {
+                background: none !important;
+                color: #000000 !important;
+                border-bottom: 2px solid #000000;
+                border-radius: 0 !important;
+                padding: 1rem 0 !important;
+                margin-bottom: 2rem !important;
+                box-shadow: none !important;
+            }
+
+            .results-section {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            table {
+                page-break-inside: avoid;
+            }
+
+            th {
+                background-color: #e5e7eb !important;
+                color: #000000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <a href="{{ url_for('terminal') }}" class="back-link">
+            ← Zurück zum Dashboard
+        </a>
+
+        <div class="header-section">
+            <h1>DSGVO Auskunft & Datenbereinigung</h1>
+            <p>Gastbezogene Datenauskunft nach Art. 15 DSGVO sowie Löschung personenbezogener Daten (Recht auf Vergessenwerden nach Art. 17 DSGVO).</p>
+        </div>
+
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if error_msg %}
+                <div class="alert alert-error">
+                    {{ error_msg }}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- SEARCH FORM -->
+        <div class="search-card">
+            <h3 class="section-title" style="border: none; padding-left: 0; margin-bottom: 1rem;">Gastdatensuche</h3>
+            <form action="{{ url_for('admin_gast_auskunft') }}" method="GET">
+                {% if request.args.get('client') %}
+                    <input type="hidden" name="client" value="{{ request.args.get('client') }}">
+                {% endif %}
+                <div class="search-group">
+                    <div>
+                        <label for="email" class="form-label">E-Mail-Adresse des Gastes</label>
+                        <input type="email" name="email" id="email" class="input-text" placeholder="gast@beispiel.de" value="{{ email or '' }}" required>
+                    </div>
+                    <div style="display: flex; align-items: flex-end;">
+                        <button type="submit" class="btn btn-primary" style="height: 43px; width: 100%;">
+                            🔍 Suchen
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- RESULTS -->
+        {% if email_valid %}
+            <div class="results-section">
+                <div class="results-header">
+                    <h2>Auskunftsdaten für {{ email }}</h2>
+                    <button class="btn btn-outline" onclick="window.print()">
+                        🖨️ Auskunft als PDF
+                    </button>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="value">{{ bookings|length }}</div>
+                        <div class="label">Gefundene Buchungen</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="value">{{ guest_logs|length }}</div>
+                        <div class="label">Protokolleinträge (AuditLog)</div>
+                    </div>
+                </div>
+
+                <h3 class="section-title">Pseudonyme Gast-ID (E-Mail-Hash)</h3>
+                <div class="pseudonym-box">
+                    {{ guest_hash }}
+                </div>
+
+                <div class="avv-meta" style="margin-top: 1.5rem; margin-bottom: 2rem;">
+                    <h3 style="font-family: var(--font-title); font-size: 1rem; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-color);">Gast-Informationen</h3>
+                    <div class="meta-grid">
+                        <div class="meta-block">
+                            <strong>Name des Gastes:</strong>
+                            {% if bookings and not bookings[0].personal_data_erased_at %}
+                                {{ bookings[0].guest_name }}
+                            {% else %}
+                                Anonymisiert / Keine Angabe
+                            {% endif %}
+                        </div>
+                        <div class="meta-block">
+                            <strong>E-Mail-Adresse:</strong>
+                            {{ email }}
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="section-title">Buchungsverlauf</h3>
+                {% if bookings %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Datum / Uhrzeit</th>
+                                <th>Personen</th>
+                                <th>Status</th>
+                                <th>Datenschutz-Version</th>
+                                <th>Anonymisierungs-Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in bookings %}
+                                <tr>
+                                    <td>{{ b.start_dt.strftime('%d.%m.%Y um %H:%M') if b.start_dt else '—' }} Uhr</td>
+                                    <td>{{ b.num_guests }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ b.status }}">
+                                            {{ b.status|capitalize }}
+                                        </span>
+                                    </td>
+                                    <td>Version {{ b.privacy_notice_version or '—' }}</td>
+                                    <td>
+                                        {% if b.personal_data_erased_at %}
+                                            <span class="badge badge-erased">Anonymisiert am {{ b.personal_data_erased_at.strftime('%d.%m.%Y') }}</span>
+                                        {% else %}
+                                            <span class="badge badge-active">Aktiv (Personenbezogen)</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Keine Buchungen für diesen Gast im System gefunden.</p>
+                {% endif %}
+
+                <h3 class="section-title">Relevante Systemprotokolle (AuditLog)</h3>
+                {% if guest_logs %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Zeitpunkt</th>
+                                <th>Aktion</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in guest_logs %}
+                                <tr>
+                                    <td>{{ log.created_at.strftime('%d.%m.%Y %H:%M:%S') if log.created_at else '—' }} Uhr</td>
+                                    <td><code>{{ log.action }}</code></td>
+                                    <td>{{ log.details }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Keine Protokolleinträge für diese E-Mail-Adresse vorhanden.</p>
+                {% endif %}
+
+                <!-- ACTIONS -->
+                <div class="action-bar">
+                    <!-- Export JSON -->
+                    <form action="{{ url_for('admin_gast_auskunft_export') }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                        <input type="hidden" name="email" value="{{ email }}">
+                        {% if request.args.get('client') %}
+                            <input type="hidden" name="client" value="{{ request.args.get('client') }}">
+                        {% endif %}
+                        <button type="submit" class="btn btn-outline">
+                            📥 Daten als JSON exportieren
+                        </button>
+                    </form>
+
+                    <!-- Erase personal data -->
+                    <form action="{{ url_for('admin_gast_auskunft') }}" method="POST" style="display: inline;" onsubmit="return confirm('Möchten Sie wirklich alle personenbezogenen Daten dieses Gastes unwiderruflich anonymisieren (Löschen nach Art. 17 DSGVO)? Dieser Vorgang kann nicht rückgängig gemacht werden.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                        <input type="hidden" name="email" value="{{ email }}">
+                        <input type="hidden" name="action" value="delete">
+                        {% if request.args.get('client') %}
+                            <input type="hidden" name="client" value="{{ request.args.get('client') }}">
+                        {% endif %}
+                        <button type="submit" class="btn btn-danger">
+                            🗑️ Alle Daten sofort löschen
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        {% elif email %}
+            <div class="results-section">
+                <p style="color: var(--danger-color); font-weight: 500;">Die eingegebene E-Mail-Adresse konnte nicht verarbeitet werden oder ist ungültig.</p>
+            </div>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

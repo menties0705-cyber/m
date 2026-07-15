@@ -1,0 +1,55 @@
+{% extends "_auth_layout.html" %}
+{% block title %}{{ 'Zugriff pausiert' if locale == 'de' else 'Access paused' }} | SmartBooking{% endblock %}
+{% block content %}
+{% if client.status == 'pending_payment' %}
+    <div class="status-hero">
+        <div class="status-icon status-icon--pending" aria-hidden="true"></div>
+        <span class="eyebrow">{{ 'Zahlung ausstehend' if locale == 'de' else 'Payment pending' }}</span>
+        <h1>{{ 'Zahlung wird bestätigt' if locale == 'de' else 'Confirming payment' }}</h1>
+        <p class="lead">{{ 'Sobald Stripe die Zahlung bestätigt hat, wird Ihr Zugang automatisch freigeschaltet.' if locale == 'de' else 'Your access will be enabled automatically as soon as Stripe confirms payment.' }}</p>
+    </div>
+{% elif client.status == 'past_due' %}
+    <div class="status-hero">
+        <div class="status-icon status-icon--error" aria-hidden="true"></div>
+        <span class="eyebrow">{{ 'Zahlung offen' if locale == 'de' else 'Payment due' }}</span>
+        <h1>{{ 'Zugriff ist pausiert' if locale == 'de' else 'Access is paused' }}</h1>
+        <p class="lead">{{ 'Die letzte Zahlung konnte nicht abgeschlossen werden. Aktualisieren Sie Ihre Zahlungsart bei Stripe.' if locale == 'de' else 'The latest payment could not be completed. Update your payment method at Stripe.' }}</p>
+    </div>
+{% elif client.status == 'suspended' %}
+    <div class="status-hero">
+        <div class="status-icon status-icon--warning" aria-hidden="true"></div>
+        <span class="eyebrow">{{ 'Abo beendet' if locale == 'de' else 'Subscription ended' }}</span>
+        <h1>{{ 'Zugriff ist pausiert' if locale == 'de' else 'Access is paused' }}</h1>
+        <p class="lead">{{ 'Dashboard, Postfach-Automatik, Buchungslink und Bearbeitung bleiben pausiert, bis das Abonnement wieder aktiv ist.' if locale == 'de' else 'Dashboard, inbox automation, booking link and editing remain paused until the subscription is active again.' }}</p>
+    </div>
+{% else %}
+    <div class="status-hero">
+        <div class="status-icon status-icon--warning" aria-hidden="true"></div>
+        <span class="eyebrow">{{ 'Nicht freigeschaltet' if locale == 'de' else 'Not enabled' }}</span>
+        <h1>{{ 'Zugriff ist pausiert' if locale == 'de' else 'Access is paused' }}</h1>
+        <p class="lead">{{ 'Für dieses Konto liegt derzeit kein aktives Abonnement vor.' if locale == 'de' else 'This account currently has no active subscription.' }}</p>
+    </div>
+{% endif %}
+
+<div class="info-note info-note--success">
+    {% if locale == 'de' %}
+        <strong>Lokale Daten bleiben erhalten, die Arbeit ist pausiert.</strong> Der ausgewählte Haupt-PC bleibt das lokale Rechenzentrum. Reservierungs-, E-Mail- und Betriebsdaten werden durch die Sperre nicht automatisch gelöscht. Notwendige Datenschutzfunktionen wie Auskunft, Export, Berichtigung, Löschung oder Einschränkung bleiben verfügbar, soweit dies rechtlich zulässig ist.
+    {% else %}
+        <strong>Local data remains stored while work is paused.</strong> The selected main computer remains the local processing center. Booking, email and business data is not deleted automatically by the access pause. Required privacy functions such as access, export, correction, erasure or restriction remain available where legally permitted.
+    {% endif %}
+</div>
+
+<div class="button-row button-row--stacked">
+    {% if client.stripe_customer_id %}
+        <form action="{{ url_for('billing_portal') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button" type="submit">{{ 'Zahlung bei Stripe verwalten' if locale == 'de' else 'Manage payment at Stripe' }}</button>
+        </form>
+    {% else %}
+        <a class="button" href="{{ url_for('subscribe', plan_id=client.plan or 'plus', lang=locale) }}">{{ 'Abo aktivieren' if locale == 'de' else 'Activate subscription' }}</a>
+    {% endif %}
+    <a class="button button-secondary" href="{{ request.full_path if request.query_string else request.path }}">{{ 'Status erneut prüfen' if locale == 'de' else 'Check status again' }}</a>
+</div>
+
+<div class="links"><a class="text-link" href="{{ url_for('logout') }}">{{ 'Abmelden' if locale == 'de' else 'Sign out' }}</a></div>
+{% endblock %}

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Einrichtung | SmartBooking</title>
+    <style>
+        :root {
+            --bg: #14171a;
+            --surface: #1c2023;
+            --surface-card: #242a2d;
+            --border: rgba(228, 233, 235, 0.10);
+            --text: #eef1f2;
+            --text-dim: #98a1a4;
+            --accent: #1fc3d6;
+            --accent-2: #5bdcec;
+            --accent-ink: #04252e;
+            --accent-gradient: linear-gradient(135deg, #1fc3d6, #0e7c93);
+            --accent-glow: rgba(31, 195, 214, 0.5);
+            --success: #10b981;
+            --font-h: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+            --font-b: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            font-family: var(--font-b); 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 2rem;
+            background-image: radial-gradient(circle at 50% 0%, rgba(31, 195, 214, 0.028) 0%, transparent 70%);
+        }
+
+        .onboarding-container {
+            width: 100%;
+            max-width: 800px;
+            perspective: 1000px;
+        }
+
+        .onboarding-box { 
+            width: 100%; 
+            background: var(--surface-card); 
+            border: 1px solid var(--border); 
+            padding: 5rem; 
+            border-radius: 56px; 
+            position: relative; 
+            overflow: hidden; 
+            box-shadow: 0 50px 120px rgba(0,0,0,0.6);
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .progress-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.03);
+        }
+        .progress-bar { 
+            height: 100%; 
+            background: var(--accent); 
+            transition: 0.8s cubic-bezier(0.65, 0, 0.35, 1); 
+            box-shadow: 0 0 20px var(--accent-glow); 
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            transition: opacity 0.3s;
+        }
+
+        .step { display: none; }
+        .step.active { display: block; animation: stepEnter 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        
+        @keyframes stepEnter {
+            from { opacity: 0; transform: translateY(30px) rotateX(-5deg); }
+            to { opacity: 1; transform: translateY(0) rotateX(0); }
+        }
+
+        .step-icon {
+            font-size: 3.5rem;
+            margin-bottom: 2.5rem;
+            background: linear-gradient(135deg, #fff 0%, var(--text-dim) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        h1 { font-family: var(--font-h); font-size: 3rem; font-weight: 500; letter-spacing: -2px; margin-bottom: 1.5rem; line-height: 1.1; }
+        p.desc { color: var(--text-dim); margin-bottom: 3.5rem; font-size: 1.15rem; line-height: 1.6; max-width: 500px; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem; }
+        .form-group { margin-bottom: 2rem; }
+        label { display: block; font-size: 0.75rem; font-weight: 500; color: var(--text-dim); margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 2px; }
+        
+        .input { 
+            width: 100%; 
+            background: rgba(255,255,255,0.03); 
+            border: 1px solid var(--border); 
+            border-radius: 18px; 
+            color: #fff; 
+            padding: 1.25rem 1.5rem; 
+            font-size: 1.1rem; 
+            outline: none; 
+            transition: 0.3s; 
+            font-family: var(--font-b);
+        }
+        .input:focus { border-color: var(--accent); background: rgba(31, 195, 214, 0.06); box-shadow: 0 0 20px rgba(31, 195, 214, 0.1); }
+
+        .btn-group { display: flex; gap: 1.5rem; margin-top: 2rem; }
+        .btn { padding: 1.25rem 2.5rem; border-radius: 100px; font-weight: 500; font-size: 1.1rem; cursor: pointer; border: none; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-family: var(--font-h); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 15px 35px rgba(31, 195, 214, 0.3); flex: 2; }
+        .btn-primary:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 20px 45px rgba(31, 195, 214, 0.4); }
+        .btn-outline { background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--text-dim); flex: 1; }
+        .btn-outline:hover { background: rgba(255,255,255,0.08); color: #fff; border-color: #fff; }
+
+        .info-card { 
+            background: linear-gradient(135deg, rgba(31, 195, 214, 0.1) 0%, transparent 100%); 
+            border: 1px solid rgba(31, 195, 214, 0.2); 
+            padding: 2rem; 
+            border-radius: 28px; 
+            margin-bottom: 3rem; 
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        .info-card i { font-size: 1.5rem; color: var(--accent); }
+
+        .summary-grid { display: grid; gap: 1rem; background: rgba(255,255,255,0.02); padding: 2rem; border-radius: 24px; border: 1px solid var(--border); margin-bottom: 3rem; }
+        .summary-item { display: flex; justify-content: space-between; font-weight: 600; font-size: 1rem; color: var(--text-dim); }
+        .summary-item b { color: #fff; }
+
+        .opening-grid { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 1.5rem; align-items: center; margin-bottom: 1.25rem; }
+        .day-label { font-weight: 500; font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+
+        .success-checkmark { font-size: 5rem; color: var(--success); margin-bottom: 2rem; }
+
+        /* Google button overrides */
+        .btn-google {
+            background: #ffffff;
+            color: #1f2937;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        .btn-google:hover {
+            background: #f9fafb;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+        }
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--accent);
+            color: var(--accent-ink);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            pointer-events: none;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+<script nonce="{{ nonce }}">
+(function() {
+    const _origFetch = window.fetch;
+    window.fetch = function(url, options) {
+        options = options || {};
+        const method = (options.method || 'GET').toUpperCase();
+        if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+            if (csrfToken) {
+                options.headers = options.headers || {};
+                if (options.headers instanceof Headers) {
+                    if (!options.headers.has('X-CSRFToken')) options.headers.set('X-CSRFToken', csrfToken);
+                } else {
+                    if (!options.headers['X-CSRFToken']) options.headers['X-CSRFToken'] = csrfToken;
+                }
+            }
+        }
+        return _origFetch.call(this, url, options);
+    };
+})();
+</script>
+
+    <div class="onboarding-container">
+        <div class="onboarding-box">
+            <div class="progress-container">
+                <div id="progress" class="progress-bar" style="width: 16.6%;"></div>
+            </div>
+
+            <!-- Dynamic step indicator label -->
+            <div class="step-label" id="step-progress-label">Schritt 1 von 7 — Konto bereit</div>
+
+            <!-- STEP 1: ACCOUNT (Passwort wurde bereits bei der Registrierung gesetzt) -->
+            <div class="step active" id="step-1">
+                <span class="step-icon">✅</span>
+                <h1>Konto bereit</h1>
+                <p class="desc">Ihr Passwort haben Sie bereits bei der Registrierung festgelegt. Sie können sich damit jederzeit über „Anmelden" einloggen. Jetzt richten wir Ihr Restaurant ein.</p>
+                <!-- Passwort schon gesetzt: leeres Feld, damit die Speicher-Logik es nicht ueberschreibt -->
+                <input type="hidden" id="admin_password" value="">
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="nextStep(2)">Los geht's →</button>
+                </div>
+            </div>
+
+            <!-- STEP 2: DATENSCHUTZ & AVV (New GDPR compliance step) -->
+            <div class="step" id="step-2">
+                <span class="step-icon">⚖️</span>
+                <h1>Datenschutz &amp; AVV</h1>
+                <p class="desc">Für die Verarbeitung personenbezogener Daten im Auftrag Ihres Restaurants schließen Sie mit dem Anbieter einen Auftragsverarbeitungsvertrag (AVV) gemäß Art. 28 DSGVO.</p>
+                
+                <div class="info-card">
+                    <span style="font-size: 1.5rem;">🔒</span>
+                    <div>
+                        <b>Lokale Verarbeitung und dokumentierte Schutzmaßnahmen</b><br>
+                        <small style="color: var(--text-dim)">Der AVV beschreibt Zuständigkeiten, Verarbeitungszwecke und technische sowie organisatorische Maßnahmen. Der konkrete Vertrag muss vor dem Produktivstart mit den echten Anbieterdaten freigegeben sein.</small>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; margin-bottom: 2rem; display: flex; align-items: start; gap: 0.75rem;">
+                    <input type="checkbox" id="accept_avv" style="width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); cursor: pointer;">
+                    <label for="accept_avv" style="text-transform: none; letter-spacing: normal; font-size: 0.95rem; color: var(--text); cursor: pointer; line-height: 1.45;">
+                        Ich stimme dem <a href="/api/privacy/avv-document" target="_blank" style="color: var(--accent); text-decoration: underline; font-weight: 500;">Auftragsverarbeitungsvertrag (AVV) gemäß Art. 28 DSGVO</a> für die automatisierte Verarbeitung von Gästedaten durch SmartBooking zu.
+                    </label>
+                </div>
+
+                <div class="btn-group" style="margin-top: 1rem;">
+                    <button class="btn btn-outline" onclick="prevStep(1)">Zurück</button>
+                    <button class="btn btn-primary" onclick="nextStep(3)">Zustimmen &amp; Weiter →</button>
+                </div>
+            </div>
+
+            <!-- STEP 3: LOCAL CALENDAR -->
+            <div class="step" id="step-3">
+                <span class="step-icon">📅</span>
+                <h1>Ihr Kalender ist bereit</h1>
+                <p class="desc">Alle Reservierungen erscheinen automatisch im Kalender Ihrer Reservierungszentrale – Sie müssen keinen externen Kalender einrichten.</p>
+
+                <div class="info-card">
+                    <span style="font-size: 1.5rem;">🔒</span>
+                    <div>
+                        <b>Lokaler Kalender aktiv</b><br>
+                        <small style="color: var(--text-dim)">SmartBooking speichert den Reservierungskalender auf dem eingerichteten Haupt-PC und gleicht ihn im lokalen Datenschutzmodus nicht mit externen Kalendern ab. E-Mail-Nachrichten werden weiterhin über Ihren gewählten E-Mail-Anbieter transportiert.</small>
+                    </div>
+                </div>
+
+                <div class="btn-group" style="margin-top: 1rem;">
+                    <button class="btn btn-outline" onclick="prevStep(2)">Zurück</button>
+                    <button class="btn btn-primary" onclick="nextStep(4)">Weiter →</button>
+                </div>
+            </div>
+
+            <!-- STEP 4: ÖFFNUNGSZEITEN -->
+            <div class="step" id="step-4">
+                <span class="step-icon">🕒</span>
+                <h1>Wann haben Sie geöffnet?</h1>
+                <p class="desc">Die KI prüft diese Zeiten automatisch bei jeder Anfrage. Geben Sie Ihre Reservierungszeiten an.</p>
+                <div id="hours-container" style="max-width: 500px; margin-bottom: 3rem;">
+                    <div class="opening-grid">
+                        <span class="day-label">Mo - Fr</span>
+                        <input type="text" id="hours-week-start" class="input" value="17:00" style="padding:0.8rem 1rem; text-align: center;">
+                        <input type="text" id="hours-week-end" class="input" value="23:00" style="padding:0.8rem 1rem; text-align: center;">
+                    </div>
+                    <div class="opening-grid">
+                        <span class="day-label">Sa - So</span>
+                        <input type="text" id="hours-weekend-start" class="input" value="12:00" style="padding:0.8rem 1rem; text-align: center;">
+                        <input type="text" id="hours-weekend-end" class="input" value="23:00" style="padding:0.8rem 1rem; text-align: center;">
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-outline" onclick="prevStep(3)">Zurück</button>
+                    <button class="btn btn-primary" onclick="nextStep(5)">Speichern & Weiter →</button>
+                </div>
+            </div>
+
+            <!-- STEP 5: KAPAZITÄT -->
+            <div class="step" id="step-5">
+                <span class="step-icon">🪑</span>
+                <h1>Tische und Aufenthaltsdauer</h1>
+                <p class="desc">Erfassen Sie die tatsächliche Grundausstattung Ihres Restaurants.</p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="table_count">Anzahl Tische</label>
+                        <input type="number" id="table_count" class="input" value="10" min="1" max="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="default_table_seats">Sitzplätze je Tisch</label>
+                        <input type="number" id="default_table_seats" class="input" value="4" min="1" max="20" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="max_capacity">Gesamtsitzplätze</label>
+                        <input type="number" id="max_capacity" class="input" value="40" min="1" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="appointment_duration">{{ biz.duration_label }}</label>
+                        <input type="number" id="appointment_duration" class="input" value="120" min="1" required>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-outline" onclick="prevStep(4)">Zurück</button>
+                    <button class="btn btn-primary" onclick="nextStep(6)">Speichern & Weiter →</button>
+                </div>
+            </div>
+
+            <!-- STEP 6: LOKALE KI AKTIV -->
+            <div class="step" id="step-6">
+                <span class="step-icon">🤖</span>
+                <h1>Ihr Reservierungsassistent ist startklar.</h1>
+                <p class="desc">Er liest eingehende Reservierungsanfragen automatisch und erkennt Datum, Uhrzeit und Personenzahl.</p>
+
+                <div class="info-card">
+                    <span style="font-size: 1.5rem;">🔒</span>
+                    <div>
+                        <b>Lokale Reservierungsanalyse</b><br>
+                        <small style="color: var(--text-dim)">Die Analyse der Reservierungsanfragen läuft auf Ihrem Haupt-PC. SmartBooking sendet die Inhalte im lokalen Datenschutzmodus nicht an Cloud-KI- oder externe Kalenderdienste. Der E-Mail-Transport bleibt bei Ihrem gewählten E-Mail-Anbieter.</small>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-outline" onclick="prevStep(5)">Zurück</button>
+                    <button class="btn btn-primary" onclick="nextStep(7)">Verstanden & Weiter →</button>
+                </div>
+            </div>
+
+            <!-- STEP 7: E-MAIL VERBINDEN -->
+            <div class="step" id="step-7">
+                <span class="step-icon">📨</span>
+                <h1>Reservierungspostfach verbinden.</h1>
+                <p class="desc">Geben Sie die E-Mail-Adresse ein, an die Ihre Gäste Reservierungsanfragen senden.</p>
+                <div class="info-card" style="align-items: flex-start; flex-direction: column; gap: 0.85rem; padding: 1.75rem;">
+                    <div style="display: flex; gap: 1rem; align-items: center; width: 100%;">
+                        <span style="font-size: 1.5rem;">💡</span>
+                        <b>Ihr Anbieter wird automatisch erkannt</b>
+                    </div>
+                    <div style="font-size: 0.88rem; line-height: 1.5; color: var(--text);">
+                        SmartBooking erkennt die passenden Serverdaten. Bei Gmail, Yahoo und iCloud benötigen Sie ein App-Passwort; bei GMX oder Web.de muss IMAP einmalig im Postfach aktiviert sein.
+                    </div>
+                </div>
+                <div class="form-group" style="max-width: 450px;">
+                    <label for="imap_email">Postfach-E-Mail-Adresse</label>
+                    <input type="email" id="imap_email" class="input" value="{{ client.imap_email or '' }}"
+                        placeholder="reservierung@restaurant.de" autocomplete="username" required
+                        onblur="detectOnboardingProvider()">
+                    <small id="provider-hint" style="display:block; margin-top:0.65rem; color:var(--text-dim); line-height:1.4;">
+                        Die Login-E-Mail und diese Postfachadresse dürfen unterschiedlich sein.
+                    </small>
+                </div>
+                <div class="form-group" style="max-width: 450px;">
+                    <label for="imap_password">Postfach-Passwort{% if not imap_password_present %} (oder App-Passwort){% endif %}</label>
+                    <div style="position: relative; display: flex; align-items: center; width: 100%;">
+                        <input type="password" id="imap_password" class="input"
+                            placeholder="{{ 'Bereits gespeichert – leer lassen' if imap_password_present else 'Passwort eingeben' }}"
+                            autocomplete="current-password" style="padding-right: 3.5rem; width: 100%;"{% if not imap_password_present %} required{% endif %}>
+                        <button type="button" class="password-toggle" onclick="togglePasswordVisibility('imap_password', this)" aria-label="Passwort anzeigen" style="position: absolute; right: 1.25rem; background: none; border: none; color: var(--text-dim); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px; outline: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-dim)'">
+                            <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-outline" onclick="prevStep(6)">Zurück</button>
+                    <button class="btn btn-primary" onclick="finishOnboarding(this)">Einrichtung abschließen ✨</button>
+                </div>
+            </div>
+
+            <!-- STEP 8: SUCCESS -->
+            <div class="step" id="step-8" style="text-align: center;">
+                <div class="success-checkmark">✅</div>
+                <h1>Fertig konfiguriert.</h1>
+                <p class="desc" style="margin: 0 auto 3rem;">Ihr KI-Reservierungsassistent ist bereit. Sie werden nun zu Ihrer Zentrale weitergeleitet.</p>
+            </div>
+        </div>
+    </div>
+
+    <script nonce="{{ nonce }}">
+        function togglePasswordVisibility(inputId, button) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const eyeOpen = button.querySelector('.eye-open');
+            const eyeClosed = button.querySelector('.eye-closed');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (eyeOpen) eyeOpen.style.display = 'none';
+                if (eyeClosed) eyeClosed.style.display = 'block';
+                button.setAttribute('aria-label', 'Passwort verbergen');
+            } else {
+                input.type = 'password';
+                if (eyeOpen) eyeOpen.style.display = 'block';
+                if (eyeClosed) eyeClosed.style.display = 'none';
+                button.setAttribute('aria-label', 'Passwort anzeigen');
+            }
+        }
+
+        let currentStep = 1;
+        const totalSteps = 7;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+        const stepNames = {
+            1: "Konto bereit",
+            2: "Datenschutz & AVV",
+            3: "Ihr Kalender",
+            4: "Reservierungszeiten festlegen",
+            5: "Sitzplätze & Aufenthaltsdauer",
+            6: "Reservierungsassistent aktiv",
+            7: "E-Mail-Postfach verbinden"
+        };
+
+        // DOMContentLoaded event: automatically parse URL step parameter
+        window.addEventListener('DOMContentLoaded', () => {
+            const tableCount = document.getElementById('table_count');
+            const tableSeats = document.getElementById('default_table_seats');
+            if (tableCount && tableSeats) {
+                tableCount.addEventListener('input', updateCapacityPreview);
+                tableSeats.addEventListener('input', updateCapacityPreview);
+                updateCapacityPreview();
+            }
+            const urlParams = new URLSearchParams(window.location.search);
+            const startStep = parseInt(urlParams.get('step'));
+            if (startStep && startStep >= 1 && startStep <= totalSteps) {
+                document.getElementById('step-1').classList.remove('active');
+                currentStep = startStep;
+                document.getElementById('step-' + currentStep).classList.add('active');
+            }
+            updateProgressBar();
+        });
+
+        function updateCapacityPreview() {
+            const count = Number.parseInt(document.getElementById('table_count').value, 10) || 0;
+            const seats = Number.parseInt(document.getElementById('default_table_seats').value, 10) || 0;
+            document.getElementById('max_capacity').value = count * seats;
+        }
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast');
+            if (t) {
+                t.innerText = msg;
+                if (isError) {
+                    t.style.background = 'var(--error, #ef4444)';
+                } else {
+                    t.style.background = 'var(--accent, #1fc3d6)';
+                }
+                t.classList.add('show');
+                setTimeout(() => t.classList.remove('show'), 3500);
+            }
+        }
+
+        function updateProgressBar() {
+            if (currentStep <= totalSteps) {
+                document.getElementById('progress').style.width = (currentStep / totalSteps * 100) + '%';
+                document.getElementById('step-progress-label').style.opacity = '1';
+                document.getElementById('step-progress-label').innerText = `Schritt ${currentStep} von ${totalSteps} — ${stepNames[currentStep]}`;
+            } else {
+                document.getElementById('progress').style.width = '100%';
+                document.getElementById('step-progress-label').style.opacity = '0';
+            }
+        }
+
+        function nextStep(step) {
+            if (step > currentStep) {
+                // Simple validation (Passwort wurde bereits bei der Registrierung gesetzt)
+                if (currentStep === 2 && !document.getElementById('accept_avv').checked) {
+                    showToast("Bitte stimmen Sie dem Auftragsverarbeitungsvertrag (AVV) zu, um fortzufahren.", true);
+                    return;
+                }
+            }
+            document.getElementById('step-' + currentStep).classList.remove('active');
+            currentStep = step;
+            document.getElementById('step-' + currentStep).classList.add('active');
+            updateProgressBar();
+        }
+
+        function prevStep(step) {
+            document.getElementById('step-' + currentStep).classList.remove('active');
+            currentStep = step;
+            document.getElementById('step-' + currentStep).classList.add('active');
+            updateProgressBar();
+        }
+
+        async function detectOnboardingProvider() {
+            const emailInput = document.getElementById('imap_email');
+            const hint = document.getElementById('provider-hint');
+            if (!emailInput || !hint || !emailInput.value.trim() || !emailInput.checkValidity()) return;
+            hint.textContent = 'E-Mail-Anbieter wird erkannt...';
+            try {
+                const response = await fetch('/api/detect-provider', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+                    body: JSON.stringify({email: emailInput.value.trim()})
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.error || 'Anbieter nicht erkannt');
+                const tip = result.instructions && result.instructions.tip ? ` ${result.instructions.tip}` : '';
+                hint.textContent = `${result.provider} erkannt.${tip}`;
+            } catch (error) {
+                hint.textContent = 'Bitte prüfen Sie die Postfachadresse. Die Serverdaten werden beim Speichern erneut erkannt.';
+            }
+        }
+
+        async function finishOnboarding(btn) {
+            if (!btn) return;
+            btn.disabled = true;
+            btn.innerText = "Wird gespeichert...";
+
+            const opening_hours = `Mo-Fr: ${document.getElementById('hours-week-start').value}-${document.getElementById('hours-week-end').value}, Sa-So: ${document.getElementById('hours-weekend-start').value}-${document.getElementById('hours-weekend-end').value}`;
+
+            const mailboxEmail = document.getElementById('imap_email');
+            const mailboxPassword = document.getElementById('imap_password');
+            const tableCount = document.getElementById('table_count');
+            const tableSeats = document.getElementById('default_table_seats');
+            if (!tableCount.checkValidity() || !tableSeats.checkValidity()) {
+                if (!tableCount.checkValidity()) tableCount.reportValidity();
+                else tableSeats.reportValidity();
+                btn.disabled = false;
+                btn.innerText = "Einrichtung abschließen";
+                return;
+            }
+            if (!mailboxEmail.checkValidity()) {
+                mailboxEmail.reportValidity();
+                btn.disabled = false;
+                btn.innerText = "Einrichtung abschließen";
+                return;
+            }
+            if (mailboxPassword.required && !mailboxPassword.value) {
+                mailboxPassword.reportValidity();
+                btn.disabled = false;
+                btn.innerText = "Einrichtung abschließen";
+                return;
+            }
+
+            const data = {
+                admin_password: document.getElementById('admin_password').value,
+                max_capacity: document.getElementById('max_capacity').value,
+                table_count: tableCount.value,
+                default_table_seats: tableSeats.value,
+                appointment_duration: document.getElementById('appointment_duration').value,
+                openai_api_key: "",
+                imap_email: mailboxEmail.value.trim(),
+                opening_hours: opening_hours,
+                setup_complete: true,
+                accept_avv: document.getElementById('accept_avv').checked
+            };
+            if (mailboxPassword.value) data.imap_password = mailboxPassword.value;
+
+            try {
+                const r = await fetch('/api/complete-setup', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+                    body: JSON.stringify(data)
+                });
+
+                const res = await r.json();
+                if (res.success) {
+                    // Update layout for success step
+                    document.getElementById('step-' + currentStep).classList.remove('active');
+                    currentStep = 8;
+                    document.getElementById('step-8').classList.add('active');
+                    updateProgressBar();
+                    
+                    setTimeout(() => {
+                        window.location.href = '/terminal';
+                    }, 2000);
+                } else {
+                    showToast("Fehler bei der Einrichtung: " + (res.error || "Unbekannter Fehler"), true);
+                    btn.disabled = false;
+                    btn.innerText = "Einrichtung abschließen ✨";
+                }
+            } catch (e) {
+                showToast("Netzwerkfehler. Bitte versuchen Sie es erneut.", true);
+                btn.disabled = false;
+                btn.innerText = "Einrichtung abschließen ✨";
+            }
+        }
+    </script>
+    <div id="toast" class="toast"></div>
+</body>
+</html>

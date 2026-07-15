@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datenschutz | SmartBooking</title>
+    <style nonce="{{ nonce }}">
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #14171a; color: #eef1f2; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.65; }
+        main { max-width: 900px; margin: 0 auto; padding: 3.5rem 1.25rem; overflow-wrap: anywhere; }
+        a { color: #8bb4ff; }
+        h1 { margin: 0 0 0.5rem; font-size: 2.35rem; line-height: 1.15; }
+        h2 { margin: 2rem 0 0.65rem; font-size: 1.15rem; color: #e5e7eb; }
+        h3 { margin: 1.3rem 0 0.4rem; font-size: 1rem; }
+        p, li { color: #b7c0ce; }
+        ul { padding-left: 1.3rem; }
+        .box { margin-top: 1.5rem; background: #1c2023; border: 1px solid #273142; border-radius: 8px; padding: 1.5rem; }
+        .status { display: inline-flex; align-items: center; gap: 8px; margin: 0.75rem 0; padding: 0.45rem 0.7rem; border: 1px solid rgba(16,185,129,.35); border-radius: 6px; color: #34d399; font-size: 0.85rem; }
+        .muted { color: #8f9aab; }
+        .missing { color: #f59e0b; }
+        .warn { margin: 1.25rem 0 0; background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.45); border-radius: 8px; padding: 1rem 1.25rem; color: #fca5a5; }
+        .warn strong { color: #fecaca; }
+        footer { margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+        @media (max-width: 560px) { main { padding: 2rem 1rem; } h1 { font-size: 1.9rem; } .box { padding: 1rem; } }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Datenschutzerklärung</h1>
+        <p class="muted">Stand und Hinweisversion: {{ privacy_notice_version }}</p>
+        {% if local_only_mode %}<div class="status">Lokale Verarbeitung ist aktiviert: Der Haupt-PC arbeitet als lokales Mini-Rechenzentrum</div>{% endif %}
+        {% if not legal.is_publishable %}<div class="warn"><strong>⚠ Noch nicht für die Veröffentlichung freigegeben.</strong> Der Verantwortliche ist {% if legal.is_placeholder %}mit Platzhalter-Daten{% else %}unvollständig{% endif %} hinterlegt. Bitte vor dem öffentlichen Start die echten Anbieterdaten (<code>LEGAL_*</code> in der <code>.env</code>) eintragen und die Erklärung rechtlich prüfen lassen.</div>{% endif %}
+
+        <section class="box">
+            <h2>1. Verantwortlicher und Kontakt</h2>
+            <p>
+                {{ legal.business_name or legal.owner_name or 'Noch nicht konfiguriert' }}<br>
+                {% if legal.address %}{{ legal.address | replace('\n', '<br>') | safe }}{% else %}<span class="missing">Adresse noch nicht konfiguriert</span>{% endif %}<br>
+                {% if legal.owner_name %}Vertreten durch: {{ legal.owner_name }}<br>{% endif %}
+                E-Mail: {% if legal.email %}<a href="mailto:{{ legal.email }}">{{ legal.email }}</a>{% else %}<span class="missing">noch nicht konfiguriert</span>{% endif %}
+                {% if legal.phone %}<br>Telefon: {{ legal.phone }}{% endif %}
+                {% if legal.responsible_person %}<br>Datenschutzkontakt: {{ legal.responsible_person }}{% endif %}
+            </p>
+
+            <h2>2. Zwecke, Daten und Rechtsgrundlagen</h2>
+            <h3>Reservierungen und Anfragen</h3>
+            <p>Der Betrieb verarbeitet personenbezogene Daten zur Annahme, Verwaltung, Bestätigung, Änderung und Absage von Reservierungen und Buchungen sowie zur Kommunikation mit Gästen und Kundinnen und Kunden. Pflichtangaben sind erforderlich, um die Anfrage zu bearbeiten.</p>
+
+            <h3>Betriebskonto und Mitarbeitende</h3>
+            <p>Kontaktdaten, Zugangsdaten in gehashter oder verschlüsselter Form, Einstellungen und Berechtigungen werden zur Vertragserfüllung sowie zur sicheren Verwaltung verarbeitet. Rechtsgrundlagen sind Art. 6 Abs. 1 Buchst. b und f DSGVO. Das berechtigte Interesse liegt im sicheren und nachvollziehbaren Betrieb der Anwendung.</p>
+
+            <h3>E-Mail-Verarbeitung</h3>
+            <p>Das System kann eingehende E-Mails und Buchungsanfragen automatisch auf Reservierungsanfragen, Änderungen und Absagen prüfen. Die organisatorische Verantwortung für den Betrieb und die Nutzung des Systems bleibt beim Betrieb. Antworten werden über den vom Betrieb gewählten E-Mail-Anbieter versendet. Postfach-Zugangsdaten werden verschlüsselt gespeichert.</p>
+
+            <h3>Zahlung und Abonnement</h3>
+            <p>Abonnement und Zahlung werden über Stripe verarbeitet. SmartBooking speichert keine vollständigen Karten-, CVC- oder IBAN-Daten. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. b DSGVO. Für die Verarbeitung bei Stripe gelten ergänzend dessen Datenschutzhinweise.</p>
+
+            <h3>Sicherheitsprotokolle</h3>
+            <p>Administrative Änderungen und sicherheitsrelevante Vorgänge werden ohne Gastnamen protokolliert. IP-Adressen werden nur pseudonymisiert gespeichert. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO; berechtigtes Interesse ist die Sicherheit, Missbrauchserkennung und Nachweisbarkeit.</p>
+
+            <h2>3. Verarbeitete Daten</h2>
+            <p>Verarbeitet werden insbesondere Name, E-Mail-Adresse, Telefonnummer soweit angegeben, Reservierungsdatum und Uhrzeit, Personenanzahl, Nachrichteninhalt, Reservierungsstatus, Änderungs- und Absageinformationen sowie technische Protokolle zur Sicherheit und Nachvollziehbarkeit.</p>
+            <p>Freiwillige Angaben im Nachrichtenfeld, zum Beispiel zu Allergien, Unverträglichkeiten oder besonderen Bedürfnissen, werden nur verarbeitet, soweit dies zur Bearbeitung der Reservierung und zur Vorbereitung des Besuchs erforderlich ist.</p>
+            <p>Zur Auswahl des Haupt-PCs können bei angemeldeten Geräten grobe lokale Leistungswerte wie Prozessorkerne, geschätzter Arbeitsspeicher, lokale Benchmark-Zahl, letzter Kontaktzeitpunkt sowie der Auswahlmodus für den Haupt-PC gespeichert werden. Diese Werte dienen nur dazu, das leistungsstärkste aktive Gerät im lokalen Netzwerk zu bestimmen oder eine manuelle Geräteauswahl zu berücksichtigen.</p>
+
+            <h2>4. Rechtsgrundlagen</h2>
+            <ul>
+                <li>Art. 6 Abs. 1 Buchst. b DSGVO für Reservierungen, Reservierungsanfragen, Änderungen, Absagen und Gästekommunikation.</li>
+                <li>Art. 6 Abs. 1 Buchst. c DSGVO, soweit gesetzliche Pflichten bestehen.</li>
+                <li>Art. 6 Abs. 1 Buchst. f DSGVO für Systemsicherheit, Missbrauchsschutz, Fehleranalyse und Nachweisbarkeit.</li>
+                <li>Art. 9 Abs. 2 Buchst. a DSGVO, soweit Gäste freiwillig besondere Kategorien personenbezogener Daten mitteilen, zum Beispiel gesundheitsbezogene Angaben wie Allergien, und diese Angaben zur Vorbereitung des Besuchs berücksichtigt werden sollen.</li>
+            </ul>
+
+            <h2>5. Empfänger und Dienstleister</h2>
+            <p>Der eingerichtete Haupt-PC arbeitet im lokalen Datenschutzmodus wie ein kleines lokales Rechenzentrum des Betriebs. Reservierungs-, E-Mail- und Betriebsdaten werden grundsätzlich auf diesem Hauptrechner beziehungsweise im privaten lokalen Netzwerk gespeichert und verarbeitet. Eine Weitergabe erfolgt nur, soweit dies für Betrieb, Reservierungsverwaltung, Kommunikation, Support oder rechtliche Pflichten erforderlich ist.</p>
+            <p>Empfänger oder Kategorien von Empfängern können insbesondere sein: E-Mail-Anbieter des Betriebs, Anbieter des Reservierungssystems als Auftragsverarbeiter, Hosting- oder Infrastruktur-Dienstleister falls eingerichtet, technische Supportdienstleister nach Weisung des Betriebs, Zahlungsdienstleister für Abrechnung zwischen Betreiber und Systemanbieter sowie Behörden oder Rechtsberater, soweit rechtlich erforderlich.</p>
+            <p>Gästereservierungsdaten werden nicht verkauft und nicht zu Werbezwecken des Systemanbieters genutzt.</p>
+
+            <h2>6. Speicherung und Löschung</h2>
+            <p>Reservierungsdaten werden nur so lange gespeichert, wie sie für die Reservierung, spätere Änderungen, Nachweise, Support, Missbrauchsschutz oder gesetzliche Pflichten erforderlich sind. Soweit keine längere Aufbewahrung erforderlich ist, werden Reservierungsdaten nach Ablauf der festgelegten Speicherfrist gelöscht oder anonymisiert.</p>
+            <p>Die Standardfrist beträgt {{ default_retention_days }} Tage nach Ende der Reservierung. Der Betrieb kann eine sachlich begründete Frist zwischen 30 Tagen und drei Jahren einstellen. Sicherheitsprotokolle werden grundsätzlich kürzer gespeichert und anschließend gelöscht oder anonymisiert, sofern keine Sicherheitsprüfung oder rechtliche Pflicht entgegensteht. Zahlungs- und steuerrechtliche Unterlagen bei Stripe können gesetzlichen Aufbewahrungsfristen unterliegen.</p>
+            <p><strong>Ausschließlich lokale Speicherung auf einem Gerät:</strong> Reservierungs-, E-Mail- und Betriebsdaten werden ausschließlich lokal auf einem einzigen Gerät des Betriebs (dem eingerichteten Haupt-PC) beziehungsweise im privaten lokalen Netzwerk gespeichert und verarbeitet. Der Systemanbieter speichert hiervon keine Kopie auf eigenen oder externen Servern, hat keinen automatischen Zugriff auf diese lokalen Daten und führt keine automatische Sicherung (Backup) auf externen Systemen durch.</p>
+            <p><strong>Verantwortung für Datensicherung und Haftung:</strong> Für die regelmäßige Sicherung (Backups) sowie den Schutz dieses Geräts gegen Defekt, Verlust, Diebstahl sowie versehentliches oder unbefugtes Löschen ist ausschließlich der Betrieb als Verantwortlicher zuständig. Da der Systemanbieter keine externe Kopie der lokal gespeicherten Daten vorhält, übernimmt er keine Verantwortung und keine Haftung für einen Verlust dieser Daten, insbesondere infolge von Geräteausfall, -verlust, -diebstahl, Löschung, Beschädigung des Datenträgers oder fehlender Sicherung durch den Betrieb.</p>
+
+            <h2>7. Ihre Rechte</h2>
+            <p>Sie können Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit verlangen sowie einer Verarbeitung auf Grundlage berechtigter Interessen widersprechen. Eine erteilte Einwilligung kann jederzeit für die Zukunft widerrufen werden, soweit eine Verarbeitung auf Einwilligung beruht.</p>
+            <p>Richten Sie Ihre Anfrage an die oben genannte Kontaktadresse. Zur Vermeidung einer Herausgabe an Unbefugte kann ein geeigneter Identitätsnachweis erforderlich sein. Anfragen werden grundsätzlich innerhalb eines Monats beantwortet.</p>
+
+            <h2>8. Beschwerderecht</h2>
+            <p>Sie haben das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren, insbesondere an Ihrem Aufenthaltsort, Arbeitsplatz oder am Ort des vermuteten Verstoßes.</p>
+
+            <h2>9. Automatisierte Entscheidungen</h2>
+            <p>Es findet keine ausschließlich automatisierte Entscheidung mit rechtlicher oder vergleichbar erheblicher Wirkung im Sinne von Art. 22 DSGVO statt. Reservierungsregeln können Anfragen technisch prüfen; der Betrieb kann eine manuelle Bestätigung aktivieren.</p>
+
+            <h2>10. Cookies und Verbindungsdaten</h2>
+            <p>Es werden nur technisch notwendige Sitzungs-Cookies für Anmeldung und Sicherheit verwendet. Es gibt keine Werbe-, Analyse- oder Tracking-Cookies. Externe Schriftarten werden nicht geladen. Serverzugriffe können kurzfristig in technisch notwendigen Protokollen des lokalen Systems erscheinen.</p>
+
+            <h2>11. Sicherheit</h2>
+            <p>Die Anwendung nutzt verschlüsselte Zugangsdaten, gehashte Passwörter, Mandantentrennung, Zugriffsbeschränkungen, sichere Sitzungseinstellungen, Eingabeprüfungen und automatische Löschfristen. Der Betreiber muss zusätzlich Betriebssystem, Datenträger, Backups und lokales Netzwerk schützen sowie Berechtigungen regelmäßig prüfen.</p>
+        </section>
+
+        <p class="muted">Diese Erklärung beschreibt die technisch vorgesehene Verarbeitung. Verantwortliche müssen die Angaben an ihren konkreten Betrieb, E-Mail-Anbieter, Zahlungsprozess, Aufbewahrungspflichten und gegebenenfalls abgeschlossene Auftragsverarbeitungsverträge anpassen.</p>
+
+        <footer><a href="/">Startseite</a><a href="/impressum">Impressum</a><a href="/agb">AGB</a></footer>
+    </main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends "_auth_layout.html" %}
+{% block title %}{{ 'Zahlung abgebrochen' if locale == 'de' else 'Payment cancelled' }} | SmartBooking{% endblock %}
+{% block content %}
+<div class="status-hero">
+    <div class="status-icon status-icon--warning" aria-hidden="true"></div>
+    <h1>{{ 'Zahlung abgebrochen' if locale == 'de' else 'Payment cancelled' }}</h1>
+    {% if client and client.status == 'trialing' %}
+        <p class="lead">{{ 'Es wurde nichts berechnet. Ihre laufende Testphase bleibt unverändert aktiv. Sie können den gewählten Tarif später erneut abschließen.' if locale == 'de' else 'Nothing was charged. Your current trial remains active and you can purchase the selected plan later.' }}</p>
+    {% elif client %}
+        <p class="lead">{{ 'Es wurde nichts berechnet. Ihr Restaurantkonto bleibt bestehen, der Arbeitszugriff wird aber erst nach einer bestätigten Zahlung freigeschaltet.' if locale == 'de' else 'Nothing was charged. Your restaurant account remains, but working access is enabled only after a confirmed payment.' }}</p>
+    {% else %}
+        <p class="lead">{{ 'Der Bezahlvorgang wurde nicht abgeschlossen und es wurde nichts berechnet.' if locale == 'de' else 'Checkout was not completed and nothing was charged.' }}</p>
+    {% endif %}
+</div>
+
+<div class="button-row button-row--stacked">
+    {% if retry_plan %}
+        <a class="button" href="{{ url_for('subscribe', plan_id=retry_plan.id, lang=locale) }}">{{ (retry_plan.name ~ ' erneut prüfen') if locale == 'de' else ('Review ' ~ retry_plan.name ~ ' again') }}</a>
+    {% else %}
+        <a class="button" href="{{ url_for('index') }}#pricing">{{ 'Tarif auswählen' if locale == 'de' else 'Choose a plan' }}</a>
+    {% endif %}
+    {% if client and client.status == 'trialing' %}
+        <a class="button button-secondary" href="{{ url_for('terminal') }}">{{ 'Zurück zum Dashboard' if locale == 'de' else 'Back to dashboard' }}</a>
+    {% elif client %}
+        <a class="button button-secondary" href="{{ url_for('logout') }}">{{ 'Abmelden' if locale == 'de' else 'Sign out' }}</a>
+    {% else %}
+        <a class="button button-secondary" href="{{ url_for('login', lang=locale) }}">{{ 'Zur Anmeldung' if locale == 'de' else 'Go to sign in' }}</a>
+    {% endif %}
+</div>
+{% endblock %}

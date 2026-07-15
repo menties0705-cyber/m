@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tablet-Zentrale | SmartBooking</title>
+    <style>
+        :root {
+            --bg: #14171a;
+            --surface: #1c2023;
+            --surface-active: #242a2d;
+            --border: rgba(228, 233, 235, 0.10);
+            --text: #eef1f2;
+            --text-dim: #98a1a4;
+            --accent: #1fc3d6;
+            --accent-2: #5bdcec;
+            --accent-ink: #04252e;
+            --accent-gradient: linear-gradient(135deg, #1fc3d6, #0e7c93);
+            --success: #10b981;
+            --danger: #ef4444;
+            --font-h: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+            --font-b: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            font-family: var(--font-b); 
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+        }
+
+        .date-title { font-family: var(--font-h); font-size: 1.8rem; font-weight: 500; letter-spacing: -1px; }
+        .date-subtitle { color: var(--text-dim); font-size: 1rem; font-weight: 600; }
+
+        .stats { display: flex; gap: 2rem; align-items: center; }
+        .stat-item { text-align: center; }
+        .stat-val { font-size: 1.4rem; font-weight: 500; font-family: var(--font-h); color: var(--accent); }
+        .stat-label { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background: #000;
+            position: relative;
+        }
+
+        /* CALENDAR GRID */
+        .cal-grid { 
+            display: grid; 
+            grid-template-columns: 100px 1fr; 
+            min-height: 1920px; /* 24 hours * 80px */
+            position: relative;
+        }
+        .time-col {
+            border-right: 1px solid var(--border);
+            background: rgba(255,255,255,0.02);
+        }
+        .time-slot {
+            height: 80px;
+            display: flex;
+            align-items: start;
+            justify-content: center;
+            padding-top: 10px;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            font-weight: 400;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .events-col {
+            position: relative;
+            background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 100% 80px;
+        }
+
+        .booking-event {
+            position: absolute;
+            border-radius: 16px;
+            padding: 1rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: var(--accent);
+            color: var(--accent-ink);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            z-index: 10;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .booking-event.status-pending { background: #f59e0b; }
+        .booking-event.status-checked_in { background: #10b981; }
+        .booking-event.status-cancelled { background: #333; opacity: 0.5; text-decoration: line-through; }
+
+        .event-time { font-family: var(--font-h); font-size: 1.1rem; font-weight: 500; display: block; }
+        .event-name { font-size: 1.2rem; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+        .event-meta { font-size: 0.9rem; opacity: 0.86; font-weight: 600; line-height: 1.35; }
+        .event-alert { display: inline-flex; align-items: center; width: fit-content; padding: 2px 7px; border-radius: 5px; background: rgba(255,255,255,0.82); color: #7f1d1d; font-size: 0.72rem; font-weight: 700; }
+
+        .current-time-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--danger);
+            z-index: 100;
+            pointer-events: none;
+            box-shadow: 0 0 15px var(--danger);
+        }
+        .current-time-clock {
+            position: absolute;
+            left: 10px;
+            top: -25px;
+            background: var(--danger);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+
+        .footer-info {
+            padding: 0.8rem 2rem;
+            background: #000;
+            font-size: 0.75rem;
+            color: #444;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-dev {
+            background: transparent;
+            border: 1px dashed var(--accent);
+            color: var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 400;
+            cursor: pointer;
+        }
+        .toast {
+            position: fixed;
+            bottom: 4rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent);
+            color: var(--accent-ink);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 500;
+            opacity: 0;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            pointer-events: none;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+<script nonce="{{ nonce }}">
+(function() {
+    const _origFetch = window.fetch;
+    window.fetch = function(url, options) {
+        options = options || {};
+        const method = (options.method || 'GET').toUpperCase();
+        if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+            if (csrfToken) {
+                options.headers = options.headers || {};
+                if (options.headers instanceof Headers) {
+                    if (!options.headers.has('X-CSRFToken')) options.headers.set('X-CSRFToken', csrfToken);
+                } else {
+                    if (!options.headers['X-CSRFToken']) options.headers['X-CSRFToken'] = csrfToken;
+                }
+            }
+        }
+        return _origFetch.call(this, url, options);
+    };
+})();
+</script>
+
+    <header>
+        <div onclick="document.getElementById('tablet-date-picker').showPicker()" style="cursor: pointer; position: relative;" title="Datum auswählen">
+            <div class="date-title">{{ date_display }}</div>
+            <div class="date-subtitle">Tablet-Tagesansicht (Klicken zum Ändern)</div>
+            <input type="date" id="tablet-date-picker" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;" onchange="loadBookings(this.value)">
+        </div>
+        <div class="stats">
+            {% if config.DEBUG %}
+            <button class="btn-dev" onclick="createTestBooking()">➕ Testbuchung</button>
+            {% endif %}
+            <div class="stat-item">
+                <div class="stat-val">{{ bookings|length }}</div>
+                <div class="stat-label">Buchungen</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val">{{ total_guests }}</div>
+                <div class="stat-label">Personen</div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-scroll">
+        <div class="cal-grid">
+            <div class="time-col">
+                {% for h in range(0, 24) %}
+                <div class="time-slot">{{ h }}:00</div>
+                {% endfor %}
+            </div>
+            <div class="events-col" id="events-container">
+                {% for b in bookings %}
+                {% set start_minutes = b.start_dt.hour * 60 + b.start_dt.minute %}
+                {% set end_dt = b.end_dt or b.start_dt %}
+                {% set duration_minutes = ((end_dt - b.start_dt).total_seconds() / 60)|int %}
+                <div class="booking-event status-{{ b.status }} server-rendered"
+                     style="top: {{ (start_minutes / 60 * 80)|round(0, 'floor')|int }}px; height: {{ ([duration_minutes / 60 * 80, 60]|max)|round(0, 'floor')|int }}px; left: 0; width: 100%;">
+                    <span class="event-time">{{ b.start_dt.strftime('%H:%M') }} Uhr</span>
+                    <span class="event-name">{{ b.guest_name }}</span>
+                    <div class="event-meta">
+                        {{ b.num_guests }} Pers.
+                        {% if b.num_children %}&middot; {{ b.num_children }} Kinder{% endif %}
+                        {% if b.high_chair_count %}&middot; {{ b.high_chair_count }} Kinderstühle{% endif %}
+                    </div>
+                    {% if b.allergy_info %}<span class="event-alert">Allergiehinweis</span>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+
+    <div class="footer-info">
+        <span>SmartBooking v1.0 | Tablet Mode</span>
+        {% if config.DEBUG %}
+        <span id="debug-info-footer" style="color:#0f0">DEBUG: {{ client.company_name }} ({{ client.id }}) | {{ bookings|length }} Buchungen</span>
+        {% endif %}
+        <span id="last-refresh">Update: --:--</span>
+    </div>
+
+    <script nonce="{{ nonce }}">
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+        const initialBookingsPayload = {{ bookings_json|tojson }};
+        let currentBookings = Array.isArray(initialBookingsPayload)
+            ? initialBookingsPayload
+            : (initialBookingsPayload.bookings || []);
+        let currentCalendarDate = "{{ date_iso }}";
+
+        async function loadBookings(date = null) {
+            if (date) currentCalendarDate = date;
+            const url = `/api/bookings?date=${currentCalendarDate}`;
+            
+            try {
+                const response = await fetch(url);
+                const payload = await response.json();
+                console.log("Bookings API payload:", payload);
+                
+                const bookings = Array.isArray(payload) ? payload : (payload.bookings || []);
+                currentBookings = bookings;
+                console.log("Rendered bookings:", bookings.length);
+
+                // Update debug info in footer
+                if (payload.debug_stats) {
+                    const debugEl = document.getElementById('debug-info-footer');
+                    if (debugEl) {
+                        const s = payload.debug_stats;
+                        debugEl.innerText = `DEBUG: DB: ${s.total_db} | Client: ${s.client_total} | Tag: ${s.day_total} | CID: ${s.current_client_id} | Date: ${s.selected_date}`;
+                    }
+                }
+                
+                renderCalendar();
+                document.getElementById('last-refresh').innerText = "Update: " + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            } catch (err) {
+                console.error("Load error:", err);
+            }
+        }
+
+        const hourHeight = 80;
+
+        function renderCalendar() {
+            const container = document.getElementById('events-container');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            const bookings = currentBookings;
+
+            // 2. Group Overlaps
+            let groups = [];
+            bookings.forEach(b => {
+                let placed = false;
+                for(let g of groups) {
+                    if(overlaps_group(b, g)) {
+                        g.push(b);
+                        placed = true;
+                        break;
+                    }
+                }
+                if(!placed) groups.push([b]);
+            });
+
+            function overlaps_group(b, g) {
+                const b_start = new Date(b.start_dt);
+                const b_end = new Date(b.end_dt || b_start.getTime() + 60*60*1000);
+                for(let other of g) {
+                    const o_start = new Date(other.start_dt);
+                    const o_end = new Date(other.end_dt || o_start.getTime() + 60*60*1000);
+                    if(b_start < o_end && b_end > o_start) return true;
+                }
+                return false;
+            }
+
+            // 3. Render
+            groups.forEach(group => {
+                console.log("Rendered parallel bookings:", group.length);
+                group.forEach((b, idx) => {
+                    const start = new Date(b.start_dt);
+                    const end = new Date(b.end_dt || start.getTime() + 60*60*1000);
+                    
+                    const startMins = start.getHours() * 60 + start.getMinutes();
+                    const durationMins = (end - start) / (1000 * 60);
+                    
+                    const top = (startMins / 60) * hourHeight;
+                    const height = (durationMins / 60) * hourHeight;
+                    
+                    const el = document.createElement('div');
+                    el.className = `booking-event status-${b.status}`;
+                    el.style.top = `${top}px`;
+                    el.style.height = `${Math.max(height, 60)}px`;
+                    
+                    const overlapCount = group.length;
+                    const widthPercent = 100 / overlapCount;
+                    el.style.left = (idx * widthPercent) + "%";
+                    el.style.width = widthPercent + "%";
+                    
+                    const timeStr = start.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+                    
+                    const tableLabel = b.table
+                        ? `Tisch ${escapeHtml(b.table.number)}${b.table.room_name ? ` · ${escapeHtml(b.table.room_name)}` : ''}`
+                        : 'Ohne Tisch';
+                    const family = [
+                        `${escapeHtml(b.num_guests)} Pers.`,
+                        b.num_children ? `${escapeHtml(b.num_children)} Kinder` : '',
+                        b.high_chair_count ? `${escapeHtml(b.high_chair_count)} Kinderstühle` : ''
+                    ].filter(Boolean).join(' · ');
+
+                    el.innerHTML = `
+                        <span class="event-time">${timeStr} Uhr</span>
+                        <span class="event-name">${escapeHtml(b.guest_name)}</span>
+                        <div class="event-meta">${tableLabel}<br>${family}</div>
+                        ${b.has_allergy_info ? '<span class="event-alert">Allergiehinweis</span>' : ''}
+                    `;
+                    
+                    // Click to check-in/manage
+                    el.onclick = () => handleEventClick(b);
+                    
+                    container.appendChild(el);
+                });
+            });
+
+            updateTimeLine();
+        }
+
+        function updateTimeLine() {
+            const container = document.getElementById('events-container');
+            let line = document.getElementById('time-line');
+            if(!line) {
+                line = document.createElement('div');
+                line.id = 'time-line';
+                line.className = 'current-time-line';
+                container.appendChild(line);
+            }
+            
+            const now = new Date();
+            const mins = now.getHours() * 60 + now.getMinutes();
+            const top = (mins / 60) * hourHeight;
+            line.style.top = `${top}px`;
+            line.innerHTML = `<div class="current-time-clock">${now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>`;
+        }
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast');
+            if (t) {
+                t.innerText = msg;
+                if (isError) {
+                    t.style.background = 'var(--danger, #ef4444)';
+                } else {
+                    t.style.background = 'var(--accent, #1fc3d6)';
+                }
+                t.classList.add('show');
+                setTimeout(() => t.classList.remove('show'), 3500);
+            }
+        }
+
+        function handleEventClick(b) {
+            if(b.status === 'confirmed') {
+                if(confirm(`${b.guest_name}: Jetzt einchecken?`)) {
+                    fetch(`/api/bookings/${b.id}/check-in`, {method:'POST'})
+                        .then(r => r.json())
+                        .then(data => {
+                            if(data.success) {
+                                loadBookings();
+                            } else {
+                                showToast("Fehler beim Check-in: " + (data.error || "Unbekannt"), true);
+                            }
+                        }).catch(err => showToast("Netzwerkfehler: " + err, true));
+                }
+            } else if(b.status === 'checked_in') {
+                showToast(`${b.guest_name} ist bereits eingecheckt.`);
+            }
+        }
+
+        {% if config.DEBUG %}
+        function createTestBooking() {
+            fetch('/dev/create-test-booking', { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if(data.success) {
+                        loadBookings();
+                    } else {
+                        showToast("Fehler bei Testbuchung: " + data.error, true);
+                    }
+                }).catch(err => showToast("Netzwerkfehler: " + err, true));
+        }
+        {% endif %}
+
+        // Scroll to current time on load
+        window.onload = () => {
+            loadBookings();
+            const now = new Date();
+            const startScroll = Math.max(0, (now.getHours() - 2) * hourHeight);
+            document.getElementById('main-scroll').scrollTop = startScroll;
+        };
+
+        // Auto Refresh
+        setInterval(() => loadBookings(), 30000);
+        setInterval(updateTimeLine, 60000);
+    </script>
+    <div id="toast" class="toast"></div>
+</body>
+</html>

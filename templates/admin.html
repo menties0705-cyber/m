@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Admin | Anti Gravity Core</title>
+    <style>
+        :root {
+            --bg-dark: #1a1917;
+            --border: #3a382f;
+            --text-main: #eef1f2;
+            --text-muted: #8a8578;
+            --accent: #1fc3d6;
+            --accent-2: #5bdcec;
+            --accent-ink: #04252e;
+            --accent-gradient: linear-gradient(135deg, #1fc3d6, #0e7c93);
+            --danger: #ef4444;
+            --success: #10b981;
+            --font-code: 'JetBrains Mono', monospace;
+            --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg-dark); color: var(--text-main); font-family: var(--font-ui); padding: 2rem; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+        .header h1 { font-family: var(--font-code); font-size: 1.5rem; color: #fff; display: flex; align-items: center; gap: 0.5rem; }
+        .header h1::before { content: ''; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 10px var(--accent); }
+        .btn-logout { background: transparent; border: 1px solid var(--border); color: var(--text-main); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.9rem; }
+        .btn-logout:hover { background: rgba(255,255,255,0.05); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+        .stat-card { background: #121212; border: 1px solid var(--border); padding: 1.5rem; border-radius: 12px; }
+        .stat-val { font-family: var(--font-code); font-size: 2rem; font-weight: 400; margin-bottom: 0.5rem; }
+        .stat-label { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+        .table-container { background: #121212; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: #242a2d; padding: 1rem 1.5rem; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+        td { padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+        tr:last-child td { border-bottom: none; }
+        
+        .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 100px; font-size: 0.8rem; font-family: var(--font-code); }
+        .badge.online { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .badge.offline { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+
+        .tabs { display: flex; gap: 1rem; margin-bottom: 2.5rem; border-bottom: 1px solid #222; }
+        .tab-link { color: var(--text-muted); padding: 0.75rem 1rem; text-decoration: none; font-size: 0.95rem; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .tab-link:hover { color: #fff; }
+        .tab-link.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+        .flashes { list-style: none; margin-bottom: 2rem; }
+        .flashes li { background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 1rem; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2); }
+    </style>
+</head>
+<body>
+    {% include '_admin_bar.html' %}
+
+    <div class="header">
+        <h1>ANTI_GRAVITY // MASTER_CONTROL</h1>
+        <a href="/logout" class="btn-logout">Abmelden</a>
+    </div>
+
+    <div class="tabs">
+        <a href="/admin" class="tab-link active">Kunden-Instanzen</a>
+        <a href="/admin/payouts" class="tab-link">Auszahlungen &amp; Umsatz</a>
+        <a href="/admin/vvt" target="_blank" class="tab-link">VVT (Art. 30 DSGVO)</a>
+    </div>
+
+    <!-- Stripe Dashboard Buttons (nur SuperAdmin) -->
+    <div style="margin-bottom: 2rem; display: flex; gap: 1rem; align-items: center; background: rgba(99, 91, 255, 0.05); padding: 1rem; border-radius: 8px; border: 1px solid rgba(99, 91, 255, 0.2);">
+        <span style="font-family: var(--font-code); font-size: 0.85rem; color: var(--accent); font-weight: bold; letter-spacing: 0.5px;">💳 STRIPE:</span>
+        <a href="https://dashboard.stripe.com/" target="_blank" class="btn-logout" style="background: var(--accent); color: var(--accent-ink); border-color: var(--accent);">Stripe Dashboard öffnen</a>
+        <a href="https://dashboard.stripe.com/payments" target="_blank" class="btn-logout">Stripe Zahlungen öffnen</a>
+        <a href="https://dashboard.stripe.com/payouts" target="_blank" class="btn-logout">Stripe Auszahlungen öffnen</a>
+        <a href="https://dashboard.stripe.com/customers" target="_blank" class="btn-logout">Stripe Kunden öffnen</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <ul class="flashes">
+            {% for category, message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    {% endwith %}
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-val">{{ clients|length }}</div>
+            <div class="stat-label">Aktive Instanzen</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val">99.9%</div>
+            <div class="stat-label">System-Uptime</div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Client ID</th>
+                    <th>Unternehmen</th>
+                    <th>Modus</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                <tr>
+                    <td style="font-family: var(--font-code); color: var(--text-muted);">{{ (client.id|string)[:8] if client.id else '' }}...</td>
+                    <td style="font-weight: 500;">{{ client.company_name }}</td>
+                    <td>
+                        {% if client.human_in_the_loop %}
+                        <span class="badge" style="background: rgba(255, 165, 0, 0.1); color: orange; border: 1px solid rgba(255, 165, 0, 0.2);">Approval Req.</span>
+                        {% else %}
+                        <span class="badge" style="background: rgba(31, 195, 214, 0.1); color: #1fc3d6; border: 1px solid rgba(31, 195, 214, 0.2);">Autopilot</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge online">{{ client.status|upper }}</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 3rem;">Keine Instanzen gefunden.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

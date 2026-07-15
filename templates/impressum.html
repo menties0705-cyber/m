@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <title>Impressum | SmartBooking</title>
+    <style nonce="{{ nonce }}">
+        body { margin: 0; background: #14171a; color: #eef1f2; font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; line-height: 1.65; }
+        main { max-width: 820px; margin: 0 auto; padding: 3.5rem 1.5rem; overflow-wrap: anywhere; }
+        a { color: #8bb4ff; }
+        h1 { margin: 0 0 1rem; font-size: 2.4rem; }
+        h2 { margin-top: 2rem; font-size: 1.1rem; color: #e5e7eb; }
+        p, li { color: #b7c0ce; }
+        .box { background: #1c2023; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1.25rem; }
+        .muted { color: #9aa3b2; font-size: 0.92rem; }
+        .missing { color: #f59e0b; }
+        .warn { margin: 0 0 1.5rem; background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.45); border-radius: 8px; padding: 1rem 1.25rem; color: #fca5a5; }
+        .warn strong { color: #fecaca; }
+        footer { margin-top: 3rem; display: flex; gap: 1rem; flex-wrap: wrap; color: #9aa3b2; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Impressum</h1>
+        <p class="muted">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG).</p>
+
+        {% if not legal.is_publishable %}
+        <div class="warn">
+            <strong>⚠ Noch nicht für die Veröffentlichung freigegeben.</strong><br>
+            Diese Seite enthält {% if legal.is_placeholder %}Platzhalter-Angaben{% else %}unvollständige Angaben{% endif %}.
+            Ein unrichtiges oder unvollständiges Impressum ist abmahnfähig. Bitte tragen Sie vor dem öffentlichen Start
+            Ihre echten Anbieterdaten in die <code>LEGAL_*</code>-Variablen der <code>.env</code> ein und lassen Sie die
+            Angaben rechtlich prüfen.
+        </div>
+        {% endif %}
+
+        <section class="box">
+            <h2>Anbieter</h2>
+            <p>
+                {{ legal.business_name or legal.owner_name or 'Noch nicht konfiguriert' }}<br>
+                {% if legal.business_name and legal.owner_name %}Vertreten durch: {{ legal.owner_name }}<br>{% endif %}
+                {% if legal.address %}{{ legal.address | replace('\n', '<br>') | safe }}{% else %}<span class="missing">Adresse noch nicht konfiguriert</span>{% endif %}
+            </p>
+
+            <h2>Kontakt</h2>
+            <p>
+                E-Mail: {% if legal.email %}<a href="mailto:{{ legal.email }}">{{ legal.email }}</a>{% else %}<span class="missing">noch nicht konfiguriert</span>{% endif %}<br>
+                {% if legal.phone %}Telefon: {{ legal.phone }}{% else %}<span class="missing">Telefon noch nicht konfiguriert</span>{% endif %}
+            </p>
+
+            {% if legal.register_court or legal.register_number %}
+            <h2>Registereintrag</h2>
+            <p>
+                {% if legal.register_court %}Registergericht: {{ legal.register_court }}<br>{% endif %}
+                {% if legal.register_number %}Registernummer: {{ legal.register_number }}{% endif %}
+            </p>
+            {% endif %}
+
+            {% if legal.vat_id %}
+            <h2>Umsatzsteuer-Identifikationsnummer</h2>
+            <p>Gemäß § 27 a Umsatzsteuergesetz: {{ legal.vat_id }}</p>
+            {% endif %}
+
+            <h2>Verantwortlich für den Inhalt</h2>
+            <p>{{ legal.responsible_person or legal.owner_name or legal.business_name or 'Noch nicht konfiguriert' }}{% if legal.address %} (Anschrift wie oben){% endif %}</p>
+
+            <h2>Verbraucherstreitbeilegung</h2>
+            {% if legal.dispute_resolution == 'bereit' %}
+            <p>Wir sind bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+            {% else %}
+            <p>Wir sind nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle im Sinne des Verbraucherstreitbeilegungsgesetzes (§ 36 VSBG) teilzunehmen.</p>
+            {% endif %}
+
+            <h2>Haftung für Inhalte</h2>
+            <p>Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Wir sind jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen. Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben hiervon unberührt.</p>
+
+            <h2>Haftung für Links</h2>
+            <p>Unser Angebot enthält gegebenenfalls Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Deshalb können wir für diese fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten verantwortlich.</p>
+
+            <h2>Urheberrecht</h2>
+            <p>Die durch den Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Beiträge Dritter sind als solche gekennzeichnet. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.</p>
+        </section>
+
+        <p class="muted">Hinweis: Diese Angaben bilden den technischen Rahmen. Die konkreten rechtlichen Angaben (u. a. Rechtsform, Register, Vertretungsberechtigte) sollten vor dem öffentlichen Launch fachlich geprüft werden.</p>
+
+        <footer>
+            <a href="/">Startseite</a>
+            <a href="/datenschutz">Datenschutz</a>
+            <a href="/agb">AGB</a>
+        </footer>
+    </main>
+</body>
+</html>

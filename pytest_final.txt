@@ -1,0 +1,297 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\adrian\AppData\Local\Programs\Python\Python310\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\adrian\Desktop\email system
+plugins: anyio-4.12.1
+collecting ... collected 126 items
+
+test_app.py::TestEncryptDecrypt::test_roundtrip_normal_password PASSED   [  0%]
+test_app.py::TestEncryptDecrypt::test_encrypted_differs_from_plain PASSED [  1%]
+test_app.py::TestEncryptDecrypt::test_empty_string_returns_empty PASSED  [  2%]
+test_app.py::TestEncryptDecrypt::test_none_password_returns_empty PASSED [  3%]
+test_app.py::TestEncryptDecrypt::test_decrypt_invalid_token_returns_empty PASSED [  3%]
+test_app.py::TestEncryptDecrypt::test_special_characters PASSED          [  4%]
+test_app.py::TestAiQuota::test_quota_always_available PASSED             [  5%]
+test_app.py::TestAiQuota::test_increment_does_nothing PASSED             [  6%]
+test_app.py::TestCheckDbConflict::test_happy_path_no_conflict PASSED     [  7%]
+test_app.py::TestCheckDbConflict::test_conflict_when_capacity_exceeded PASSED [  7%]
+test_app.py::TestCheckDbConflict::test_no_conflict_within_capacity PASSED [  8%]
+test_app.py::TestCheckDbConflict::test_buffer_causes_conflict PASSED     [  9%]
+test_app.py::TestCheckDbConflict::test_cancelled_bookings_ignored PASSED [ 10%]
+test_app.py::TestCheckDbConflict::test_pending_bookings_do_not_count_as_conflict PASSED [ 11%]
+test_app.py::TestCheckDbConflict::test_adjacent_slot_no_conflict_without_buffer PASSED [ 11%]
+test_app.py::TestIsWithinOpeningHours::test_happy_path_within_hours PASSED [ 12%]
+test_app.py::TestIsWithinOpeningHours::test_before_opening PASSED        [ 13%]
+test_app.py::TestIsWithinOpeningHours::test_after_closing PASSED         [ 14%]
+test_app.py::TestIsWithinOpeningHours::test_at_closing_boundary PASSED   [ 15%]
+test_app.py::TestIsWithinOpeningHours::test_closed_day_returns_false PASSED [ 15%]
+test_app.py::TestIsWithinOpeningHours::test_no_opening_hours_set_returns_true PASSED [ 16%]
+test_app.py::TestIsWithinOpeningHours::test_opening_hours_as_json_string PASSED [ 17%]
+test_app.py::TestIsWithinOpeningHours::test_invalid_json_string_fallback_open PASSED [ 18%]
+test_app.py::TestIsWithinOpeningHours::test_null_hours_entry_means_closed PASSED [ 19%]
+test_app.py::TestSecurityAndMultiTenancy::test_dev_quick_login_blocked_in_production PASSED [ 19%]
+test_app.py::TestSecurityAndMultiTenancy::test_dev_quick_login_missing_config_in_development PASSED [ 20%]
+test_app.py::TestSecurityAndMultiTenancy::test_dev_quick_login_wrong_password_in_development PASSED [ 21%]
+test_app.py::TestSecurityAndMultiTenancy::test_dev_quick_login_allowed_in_development PASSED [ 22%]
+test_app.py::TestSecurityAndMultiTenancy::test_create_floorplan_table_idor_protection PASSED [ 23%]
+test_app.py::TestSecurityAndMultiTenancy::test_update_floorplan_table_idor_protection PASSED [ 23%]
+test_app.py::TestSecurityAndMultiTenancy::test_create_floorplan_element_idor_protection PASSED [ 24%]
+test_app.py::TestSecurityAndMultiTenancy::test_update_floorplan_element_idor_protection PASSED [ 25%]
+test_app.py::TestSecurityAndMultiTenancy::test_manual_booking_idor_protection PASSED [ 26%]
+test_app.py::TestSuperAdminLogin::test_superadmin_login_success PASSED   [ 26%]
+test_app.py::TestSuperAdminLogin::test_superadmin_login_failure PASSED   [ 27%]
+test_app.py::TestSuperAdminLogin::test_admin_route_redirects_if_unauthorized PASSED [ 28%]
+test_app.py::TestSuperAdminLogin::test_admin_route_works_if_authorized PASSED [ 29%]
+test_app.py::TestStaffMemberSystem::test_owner_login PASSED              [ 30%]
+test_app.py::TestStaffMemberSystem::test_staff_login PASSED              [ 30%]
+test_app.py::TestStaffMemberSystem::test_get_staff PASSED                [ 31%]
+test_app.py::TestStaffMemberSystem::test_create_staff_authorization FAILED [ 32%]
+test_app.py::TestStaffMemberSystem::test_delete_staff_authorization PASSED [ 33%]
+test_app.py::TestTableTags::test_restaurant_table_tags_serialization PASSED [ 34%]
+test_app.py::TestTableTags::test_floorplan_table_tags_serialization PASSED [ 34%]
+test_app.py::TestEmailSync::test_sync_no_emails PASSED                   [ 35%]
+test_app.py::TestEmailSync::test_sync_one_booking_email PASSED           [ 36%]
+test_app.py::TestEmailSync::test_sync_multiple_emails PASSED             [ 37%]
+test_app.py::TestSecurityHardening::test_aes_encryption_and_decryption PASSED [ 38%]
+test_app.py::TestSecurityHardening::test_legacy_password_decryption_fallback PASSED [ 38%]
+test_app.py::TestSecurityHardening::test_csp_headers PASSED              [ 39%]
+test_app.py::TestSecurityHardening::test_audit_logging PASSED            [ 40%]
+test_app.py::TestBookingStatistics::test_booking_stats_no_bookings PASSED [ 41%]
+test_app.py::TestBookingStatistics::test_booking_stats_confirmed_counts_guests PASSED [ 42%]
+test_app.py::TestBookingStatistics::test_booking_stats_cancelled_does_not_count_guests PASSED [ 42%]
+test_app.py::TestBookingStatistics::test_booking_stats_pending_does_not_count_guests PASSED [ 43%]
+test_app.py::TestBookingStatistics::test_booking_stats_multi_tenant_isolation PASSED [ 44%]
+test_app.py::TestBookingStatistics::test_booking_stats_source_breakdown PASSED [ 45%]
+test_app.py::TestBookingStatistics::test_booking_stats_ignores_out_of_range PASSED [ 46%]
+test_app.py::TestOllamaEmailExtraction::test_ollama_extraction_success PASSED [ 46%]
+test_app.py::TestOllamaEmailExtraction::test_ollama_extraction_missing_fields PASSED [ 47%]
+test_app.py::TestOllamaEmailExtraction::test_ollama_extraction_failure_fallback PASSED [ 48%]
+test_app.py::TestQRCodeRoute::test_qr_code_client_not_found PASSED       [ 49%]
+test_app.py::TestQRCodeRoute::test_qr_code_generation_success PASSED     [ 50%]
+test_app.py::TestCentralFeatures::test_email_validation PASSED           [ 50%]
+test_app.py::TestCentralFeatures::test_local_regex_extraction PASSED     [ 51%]
+test_app.py::TestCentralFeatures::test_detect_provider_get_and_post PASSED [ 52%]
+test_app.py::TestCentralFeatures::test_validate_stripe_payment_invalid_session_id PASSED [ 53%]
+test_app.py::TestValidateEmailAddress::test_valid_simple_de PASSED       [ 53%]
+test_app.py::TestValidateEmailAddress::test_valid_mixed_case_local_part PASSED [ 54%]
+test_app.py::TestValidateEmailAddress::test_valid_hyphen_in_domain PASSED [ 55%]
+test_app.py::TestValidateEmailAddress::test_normalization_trims_and_lowercases_domain PASSED [ 56%]
+test_app.py::TestValidateEmailAddress::test_invalid_empty PASSED         [ 57%]
+test_app.py::TestValidateEmailAddress::test_invalid_no_at PASSED         [ 57%]
+test_app.py::TestValidateEmailAddress::test_invalid_no_tld PASSED        [ 58%]
+test_app.py::TestValidateEmailAddress::test_invalid_domain_no_dot PASSED [ 59%]
+test_app.py::TestValidateEmailAddress::test_invalid_tld_too_short PASSED [ 60%]
+test_app.py::TestValidateEmailAddress::test_invalid_space_in_address PASSED [ 61%]
+test_app.py::TestValidateEmailAddress::test_invalid_double_dot_in_domain PASSED [ 61%]
+test_app.py::TestValidateEmailAddress::test_invalid_hyphen_at_start_of_domain PASSED [ 62%]
+test_app.py::TestValidateEmailAddress::test_invalid_hyphen_at_end_of_domain_label PASSED [ 63%]
+test_app.py::TestValidateEmailAddress::test_invalid_underscore_in_domain PASSED [ 64%]
+test_app.py::TestValidateEmailAddress::test_invalid_none_type PASSED     [ 65%]
+test_app.py::TestValidateEmailAddress::test_invalid_too_long PASSED      [ 65%]
+test_app.py::TestValidateEmailAddress::test_blocked_example_com PASSED   [ 66%]
+test_app.py::TestValidateEmailAddress::test_blocked_mailinator PASSED    [ 67%]
+test_app.py::TestValidateEmailAddress::test_blocked_10minutemail PASSED  [ 68%]
+test_app.py::TestValidateEmailAddress::test_blocked_tempmail PASSED      [ 69%]
+test_app.py::TestValidateEmailAddress::test_blocked_yopmail PASSED       [ 69%]
+test_app.py::TestValidateEmailAddress::test_not_blocked_similar_domain PASSED [ 70%]
+test_app.py::TestValidateEmailAddress::test_normalization_returns_correct_fields PASSED [ 71%]
+test_app.py::TestValidateEmailAddress::test_dns_mx_found_valid PASSED    [ 72%]
+test_app.py::TestValidateEmailAddress::test_dns_no_mx_no_a_invalid PASSED [ 73%]
+test_app.py::TestValidateEmailAddress::test_dns_no_mx_but_a_valid PASSED [ 73%]
+test_app.py::TestValidateEmailAddress::test_dns_import_error_graceful_fallback PASSED [ 74%]
+test_app.py::TestValidateEmailAddress::test_dns_exception_graceful_fallback PASSED [ 75%]
+test_app.py::TestValidateEmailAddress::test_checkout_rejects_disposable_email PASSED [ 76%]
+test_app.py::TestValidateEmailAddress::test_checkout_rejects_format_invalid_email PASSED [ 76%]
+test_app.py::TestValidateEmailAddress::test_staff_creation_rejects_invalid_email PASSED [ 77%]
+test_app.py::TestValidateEmailAddress::test_staff_creation_rejects_disposable_email PASSED [ 78%]
+test_app.py::TestStripeBillingAndPayments::test_checkout_invalid_plan PASSED [ 79%]
+test_app.py::TestStripeBillingAndPayments::test_checkout_invalid_email PASSED [ 80%]
+test_app.py::TestStripeBillingAndPayments::test_checkout_creates_pending_payment_client FAILED [ 80%]
+test_app.py::TestStripeBillingAndPayments::test_checkout_no_stripe_no_bypass_fails FAILED [ 81%]
+test_app.py::TestStripeBillingAndPayments::test_checkout_bypass_allowed_only_in_development FAILED [ 82%]
+test_app.py::TestStripeBillingAndPayments::test_validation_session_id_missing_or_invalid PASSED [ 83%]
+test_app.py::TestStripeBillingAndPayments::test_validation_session_id_wrong_prefix PASSED [ 84%]
+test_app.py::TestStripeBillingAndPayments::test_validation_unpaid_payment_status PASSED [ 84%]
+test_app.py::TestStripeBillingAndPayments::test_validation_open_status PASSED [ 85%]
+test_app.py::TestStripeBillingAndPayments::test_validation_mode_payment PASSED [ 86%]
+test_app.py::TestStripeBillingAndPayments::test_validation_client_id_missing PASSED [ 87%]
+test_app.py::TestStripeBillingAndPayments::test_validation_plan_invalid PASSED [ 88%]
+test_app.py::TestStripeBillingAndPayments::test_validation_happy_path PASSED [ 88%]
+test_app.py::TestStripeBillingAndPayments::test_webhook_invalid_signature PASSED [ 89%]
+test_app.py::TestStripeBillingAndPayments::test_webhook_checkout_session_completed PASSED [ 90%]
+test_app.py::TestStripeBillingAndPayments::test_webhook_invoice_payment_failed PASSED [ 91%]
+test_app.py::TestStripeBillingAndPayments::test_webhook_subscription_deleted PASSED [ 92%]
+test_app.py::TestStripeBillingAndPayments::test_webhook_subscription_updated_active PASSED [ 92%]
+test_app.py::TestStripeBillingAndPayments::test_webhook_subscription_updated_past_due PASSED [ 93%]
+test_app.py::TestStripeBillingAndPayments::test_billing_portal_no_login PASSED [ 94%]
+test_app.py::TestStripeBillingAndPayments::test_billing_portal_no_customer_id PASSED [ 95%]
+test_app.py::TestStripeBillingAndPayments::test_billing_portal_success PASSED [ 96%]
+test_app.py::TestSuperAdminPayoutDashboard::test_payout_dashboard_unauthorized_if_not_logged_in PASSED [ 96%]
+test_app.py::TestSuperAdminPayoutDashboard::test_payout_dashboard_forbidden_for_normal_client PASSED [ 97%]
+test_app.py::TestSuperAdminPayoutDashboard::test_payout_dashboard_access_for_super_admin PASSED [ 98%]
+test_app.py::TestSuperAdminPayoutDashboard::test_payout_dashboard_without_stripe_key PASSED [ 99%]
+test_app.py::TestSuperAdminPayoutDashboard::test_payout_dashboard_mrr_calculation_and_problem_counts PASSED [100%]
+
+================================== FAILURES ===================================
+____________ TestStaffMemberSystem.test_create_staff_authorization ____________
+
+self = <test_app.TestStaffMemberSystem object at 0x000002136AB0ADA0>
+flask_app = <Flask 'app'>
+
+    def test_create_staff_authorization(self, flask_app):
+        """Owner und Manager d³rfen Personal anlegen, Service-Krõfte nicht."""
+        client_obj = Client(id="client-test", imap_email="owner-test@test.de")
+        db.session.add(client_obj)
+        db.session.commit()
+    
+        # 1. Test as Service -> 403 Forbidden
+        client_service = flask_app.test_client()
+        with client_service.session_transaction() as sess:
+            sess["user_logged_in"] = True
+            sess["client_id"] = "client-test"
+            sess["role"] = "service"
+    
+        r1 = client_service.post("/api/staff", json={
+            "name": "New Service",
+            "email": "newservice@test.de",
+            "password": "pass",
+            "role": "service"
+        })
+        assert r1.status_code == 403
+    
+        # 2. Test as Owner -> 200 OK
+        client_owner = flask_app.test_client()
+        with client_owner.session_transaction() as sess:
+            sess["user_logged_in"] = True
+            sess["client_id"] = "client-test"
+            sess["role"] = "owner"
+    
+        r2 = client_owner.post("/api/staff", json={
+            "name": "New Service",
+            "email": "newservice@test.de",
+            "password": "pass",
+            "role": "service"
+        })
+>       assert r2.status_code == 200
+E       assert 400 == 200
+E        +  where 400 = <WrapperTestResponse streamed [400 BAD REQUEST]>.status_code
+
+test_app.py:622: AssertionError
+__ TestStripeBillingAndPayments.test_checkout_creates_pending_payment_client __
+
+self = <test_app.TestStripeBillingAndPayments object at 0x000002136AB63EE0>
+flask_app = <Flask 'app'>
+
+    def test_checkout_creates_pending_payment_client(self, flask_app):
+        client = flask_app.test_client()
+        with patch("stripe.checkout.Session.create") as mock_stripe_session, \
+             patch("app.stripe.api_key", "sk_test_key"), \
+             patch.dict(os.environ, {"STRIPE_PRICE_PLUS": "price_plus"}):
+            mock_session_obj = MagicMock()
+            mock_session_obj.url = "http://stripe.checkout.url"
+            mock_stripe_session.return_value = mock_session_obj
+    
+            r = client.post("/process-checkout", data={
+                "email": "new_client@example.com",
+                "plan_id": "plus",
+                "company_name": "Test Company",
+                "business_type": "restaurant"
+            })
+>           assert r.status_code == 303
+E           assert 302 == 303
+E            +  where 302 = <WrapperTestResponse streamed [302 FOUND]>.status_code
+
+test_app.py:1609: AssertionError
+____ TestStripeBillingAndPayments.test_checkout_no_stripe_no_bypass_fails _____
+
+self = <test_app.TestStripeBillingAndPayments object at 0x000002136AB8C220>
+flask_app = <Flask 'app'>
+
+    def test_checkout_no_stripe_no_bypass_fails(self, flask_app):
+        client = flask_app.test_client()
+        with patch("app.stripe.api_key", None), \
+             patch.dict(os.environ, {"ALLOW_DEV_PAYMENT_BYPASS": "false", "FLASK_ENV": "development"}):
+            r = client.post("/process-checkout", data={
+                "email": "new_client2@example.com",
+                "plan_id": "plus",
+                "company_name": "Test Company",
+                "business_type": "restaurant"
+            })
+            assert r.status_code == 302
+            # status remains pending_payment
+            db_client = Client.query.filter_by(imap_email="new_client2@example.com").first()
+>           assert db_client is not None
+E           assert None is not None
+
+test_app.py:1633: AssertionError
+_ TestStripeBillingAndPayments.test_checkout_bypass_allowed_only_in_development _
+
+self = <test_app.TestStripeBillingAndPayments object at 0x000002136AB8C520>
+flask_app = <Flask 'app'>
+
+    def test_checkout_bypass_allowed_only_in_development(self, flask_app):
+        client = flask_app.test_client()
+        # Dev environment + bypass = true -> Success
+        with patch("app.stripe.api_key", None), \
+             patch.dict(os.environ, {"ALLOW_DEV_PAYMENT_BYPASS": "true", "FLASK_ENV": "development"}):
+            r = client.post("/process-checkout", data={
+                "email": "dev_bypass@example.com",
+                "plan_id": "plus",
+                "company_name": "Dev Company",
+                "business_type": "restaurant"
+            })
+            assert r.status_code == 302
+            db_client = Client.query.filter_by(imap_email="dev_bypass@example.com").first()
+>           assert db_client is not None
+E           assert None is not None
+
+test_app.py:1650: AssertionError
+============================== warnings summary ===============================
+..\..\AppData\Local\Programs\Python\Python310\lib\site-packages\google\api_core\_python_version_support.py:273
+  C:\Users\adrian\AppData\Local\Programs\Python\Python310\lib\site-packages\google\api_core\_python_version_support.py:273: FutureWarning: You are using a Python version (3.10.11) which Google will stop supporting in new releases of google.api_core once it reaches its end of life (2026-10-04). Please upgrade to the latest Python version, or at least Python 3.11, to continue receiving updates for google.api_core past that date.
+    warnings.warn(message, FutureWarning)
+
+..\..\AppData\Local\Programs\Python\Python310\lib\site-packages\flask_limiter\_extension.py:364
+  C:\Users\adrian\AppData\Local\Programs\Python\Python310\lib\site-packages\flask_limiter\_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+    warnings.warn(
+
+test_app.py: 17 warnings
+  C:\Users\adrian\Desktop\email system\app.py:2194: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return Client.query.get(client_id)
+
+test_app.py::TestStripeBillingAndPayments::test_webhook_checkout_session_completed
+  C:\Users\adrian\Desktop\email system\app.py:402: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    client = Client.query.get(client_id)
+
+test_app.py::TestStripeBillingAndPayments::test_webhook_checkout_session_completed
+  C:\Users\adrian\Desktop\email system\test_app.py:1824: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    db_client = Client.query.get("client_webhook_completed")
+
+test_app.py::TestStripeBillingAndPayments::test_webhook_invoice_payment_failed
+  C:\Users\adrian\Desktop\email system\test_app.py:1855: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    db_client = Client.query.get("client_invoice_failed")
+
+test_app.py::TestStripeBillingAndPayments::test_webhook_subscription_deleted
+  C:\Users\adrian\Desktop\email system\test_app.py:1883: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    db_client = Client.query.get("client_sub_deleted")
+
+test_app.py::TestStripeBillingAndPayments::test_webhook_subscription_updated_active
+  C:\Users\adrian\Desktop\email system\test_app.py:1912: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    db_client = Client.query.get("client_sub_updated_active")
+
+test_app.py::TestStripeBillingAndPayments::test_webhook_subscription_updated_past_due
+  C:\Users\adrian\Desktop\email system\test_app.py:1941: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    db_client = Client.query.get("client_sub_updated_past_due")
+
+test_app.py::TestStripeBillingAndPayments::test_billing_portal_no_customer_id
+test_app.py::TestStripeBillingAndPayments::test_billing_portal_success
+  C:\Users\adrian\Desktop\email system\app.py:3054: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    client = Client.query.get(session['client_id'])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED test_app.py::TestStaffMemberSystem::test_create_staff_authorization - ...
+FAILED test_app.py::TestStripeBillingAndPayments::test_checkout_creates_pending_payment_client
+FAILED test_app.py::TestStripeBillingAndPayments::test_checkout_no_stripe_no_bypass_fails
+FAILED test_app.py::TestStripeBillingAndPayments::test_checkout_bypass_allowed_only_in_development
+================= 4 failed, 122 passed, 27 warnings in 19.00s =================

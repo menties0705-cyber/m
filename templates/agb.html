@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <title>AGB | SmartBooking</title>
+    <style nonce="{{ nonce }}">
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #14171a; color: #eef1f2; font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; line-height: 1.65; }
+        main { max-width: 900px; margin: 0 auto; padding: 3.5rem 1.25rem; overflow-wrap: anywhere; }
+        a { color: #8bb4ff; }
+        h1 { margin: 0 0 0.5rem; font-size: 2.35rem; line-height: 1.15; }
+        h2 { margin: 2rem 0 0.65rem; font-size: 1.15rem; color: #e5e7eb; }
+        p, li { color: #b7c0ce; }
+        ul, ol { padding-left: 1.3rem; }
+        .box { margin-top: 1.5rem; background: #1c2023; border: 1px solid #273142; border-radius: 8px; padding: 1.5rem; }
+        .muted { color: #8f9aab; font-size: 0.92rem; }
+        .warn { margin: 1.25rem 0 0; background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.45); border-radius: 8px; padding: 1rem 1.25rem; color: #fca5a5; }
+        .warn strong { color: #fecaca; }
+        .note { margin-top: 1.5rem; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.35); border-radius: 8px; padding: 1rem 1.25rem; color: #fcd9a0; }
+        footer { margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+        @media (max-width: 560px) { main { padding: 2rem 1rem; } h1 { font-size: 1.9rem; } .box { padding: 1rem; } }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Allgemeine Geschäftsbedingungen (AGB)</h1>
+        <p class="muted">Für die Nutzung des Reservierungs- und Buchungssystems SmartBooking.</p>
+
+        {% if not legal.is_publishable %}
+        <div class="warn"><strong>⚠ Noch nicht für die Veröffentlichung freigegeben.</strong> Die Anbieterdaten enthalten {% if legal.is_placeholder %}Platzhalter{% else %}Lücken{% endif %}. Bitte vor dem öffentlichen Start die echten <code>LEGAL_*</code>-Daten in der <code>.env</code> eintragen und diese AGB anwaltlich prüfen lassen.</div>
+        {% endif %}
+
+        <section class="box">
+            <h2>§ 1 Anbieter und Geltungsbereich</h2>
+            <p>Diese AGB gelten für den Vertrag zwischen
+                {{ legal.business_name or legal.owner_name or 'dem Anbieter' }}{% if legal.address %}, {{ legal.address | replace('\n', ', ') }}{% endif %}
+                (nachfolgend „Anbieter") und dem Kunden über die Bereitstellung der Softwarelösung SmartBooking (nachfolgend „Software" oder „Dienst"). Abweichende Bedingungen des Kunden werden nicht Vertragsbestandteil, es sei denn, der Anbieter stimmt ihrer Geltung ausdrücklich schriftlich zu.</p>
+            <p>Das Angebot richtet sich ausschließlich an Betreiberinnen und Betreiber von Restaurants, die als Unternehmerinnen oder Unternehmer im Sinne des § 14 BGB handeln. Eine Nutzung durch Verbraucher ist nicht vorgesehen.</p>
+
+            <h2>§ 2 Vertragsgegenstand und Leistungen</h2>
+            <p>Der Anbieter stellt dem Kunden eine Software zur Verwaltung von Reservierungen und Buchungen zur Verfügung. Der Funktionsumfang richtet sich nach dem gewählten Tarif. Die Software kann eingehende Anfragen (u. a. per E-Mail) automatisiert vorprüfen und Antwortvorschläge erstellen. Die inhaltliche und organisatorische Verantwortung für den Betrieb verbleibt beim Kunden.</p>
+            <p>Der Anbieter entwickelt die Software fortlaufend weiter und kann den Funktionsumfang anpassen, soweit der vertragliche Zweck gewahrt bleibt.</p>
+
+            <h2>§ 3 Zustandekommen des Vertrags</h2>
+            <p>Der Vertrag kommt zustande, wenn der Kunde einen Tarif auswählt, die Bestellung abschließt und der Anbieter den Zugang bereitstellt bzw. die Bestellung bestätigt. Der Kunde sichert zu, dass seine Angaben zutreffend und vollständig sind.</p>
+
+            <h2>§ 4 Preise und Zahlung</h2>
+            <p>Es gelten die zum Zeitpunkt der Bestellung angegebenen Preise des gewählten Tarifs. Sofern nicht anders ausgewiesen, verstehen sich Preise zuzüglich der gesetzlichen Umsatzsteuer. Die Abrechnung erfolgt im Voraus für den jeweiligen Abrechnungszeitraum über den Zahlungsdienstleister Stripe. Der Kunde stellt eine gültige Zahlungsmethode bereit.</p>
+            <p>Bei Zahlungsverzug ist der Anbieter berechtigt, den Zugang nach angemessener Ankündigung vorübergehend zu sperren.</p>
+
+            <h2>§ 5 Laufzeit und Kündigung</h2>
+            <p>Der Vertrag läuft je nach gewähltem Tarif und verlängert sich, sofern vereinbart, um den jeweiligen Abrechnungszeitraum, wenn er nicht mit der vereinbarten Frist gekündigt wird. Die Kündigung ist zum Ende des jeweiligen Abrechnungszeitraums möglich. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.</p>
+
+            <h2>§ 6 Pflichten des Kunden</h2>
+            <ul>
+                <li>Der Kunde ist für die von ihm verarbeiteten Inhalte und Daten sowie deren Rechtmäßigkeit verantwortlich.</li>
+                <li>Der Kunde hält Zugangsdaten geheim und schützt sein Konto vor unbefugtem Zugriff.</li>
+                <li>Der Kunde ist hinsichtlich der über die Software verarbeiteten personenbezogenen Daten seiner Gäste/Kunden datenschutzrechtlich Verantwortlicher im Sinne der DSGVO. Der Anbieter verarbeitet diese Daten als Auftragsverarbeiter; es gilt der abgeschlossene <a href="/api/privacy/avv-document" target="_blank" rel="noopener">Auftragsverarbeitungsvertrag (AVV)</a>.</li>
+                <li>Bei lokalem Betrieb (lokaler Datenschutzmodus) ist der Kunde für die Sicherung (Backups) und den Schutz des eingesetzten Geräts selbst verantwortlich.</li>
+            </ul>
+
+            <h2>§ 7 Verfügbarkeit</h2>
+            <p>Der Anbieter bemüht sich um eine hohe Verfügbarkeit des Dienstes. Wartungsarbeiten, Störungen außerhalb des Einflussbereichs des Anbieters (z. B. beim E-Mail- oder Zahlungsanbieter, Internetausfall) sowie höhere Gewalt können zu vorübergehenden Einschränkungen führen. Ein bestimmtes Verfügbarkeitsniveau wird nur zugesagt, soweit ausdrücklich vereinbart.</p>
+
+            <h2>§ 8 Haftung</h2>
+            <p>Der Anbieter haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit sowie bei Verletzung von Leben, Körper oder Gesundheit. Bei einfacher Fahrlässigkeit haftet der Anbieter nur bei Verletzung einer wesentlichen Vertragspflicht (Kardinalpflicht) und begrenzt auf den vertragstypischen, vorhersehbaren Schaden. Im Übrigen ist die Haftung ausgeschlossen. Für den Verlust von Daten haftet der Anbieter nur, soweit der Kunde eine dem Stand der Technik entsprechende, regelmäßige Datensicherung vorgenommen hat.</p>
+
+            <h2>§ 9 Datenschutz</h2>
+            <p>Einzelheiten zur Verarbeitung personenbezogener Daten ergeben sich aus der <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a> und dem Auftragsverarbeitungsvertrag.</p>
+
+            <h2>§ 10 Widerrufsrecht</h2>
+            <p>Da sich das Angebot ausschließlich an Unternehmer richtet, besteht kein gesetzliches Widerrufsrecht für Verbraucher. Sollte im Einzelfall ausnahmsweise ein Verbraucher Vertragspartner werden, gelten die gesetzlichen Vorschriften über das Widerrufsrecht bei Fernabsatzverträgen; eine gesonderte Widerrufsbelehrung wird in diesem Fall bereitgestellt.</p>
+
+            <h2>§ 11 Schlussbestimmungen</h2>
+            <p>Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts. Ist der Kunde Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist Gerichtsstand der Sitz des Anbieters. Sollten einzelne Bestimmungen dieser AGB unwirksam sein, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt.</p>
+        </section>
+
+        <div class="note">Diese AGB sind eine anpassbare Vorlage und stellen keine Rechtsberatung dar. Vor dem öffentlichen Einsatz sollten sie an das konkrete Geschäftsmodell (Tarife, Kündigungsfristen, Rechtsform) angepasst und anwaltlich geprüft werden.</div>
+
+        <footer>
+            <a href="/">Startseite</a>
+            <a href="/impressum">Impressum</a>
+            <a href="/datenschutz">Datenschutz</a>
+        </footer>
+    </main>
+</body>
+</html>
