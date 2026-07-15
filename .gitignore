@@ -1,0 +1,82 @@
+# Sensible Secrets und lokale Dateien - NIEMALS ins Repository pushen!
+# --------------------------------------------------------------------
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# SQLite databases for local development
+instance/
+*.db
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+wheels/
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+.env/
+
+# Google OAuth credentials - never commit
+client_secret.json
+client_secret_*.json
+token.json
+
+# Pytest cache
+.pytest_cache/
+.pytest_tmp/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.bak
+
+# Local migration/export files
+export_*.json
+
+# Deployment artifacts are built locally and not committed
+deploy_clean.zip
+
+# Scratch folder for temporary tests and analysis
+scratch/
+
+# Nested working copy with real .env secrets - never commit
+email system/
+
+# Local Claude Code tool state (permissions, locks, launch config)
+.claude/
