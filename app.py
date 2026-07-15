@@ -12,6 +12,8 @@ import html
 import secrets
 import qrcode
 from flask import Flask, request, jsonify, render_template, redirect, url_for, session, flash, make_response, send_file
+from google import genai
+from google.genai import types
 from flask_sqlalchemy import SQLAlchemy
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import Flow
