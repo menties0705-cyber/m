@@ -274,59 +274,63 @@
             </div>
         </section>
 
+        
         <section id="pricing" class="pricing">
-            <span class="section-tag">Preise</span>
-            <h2 class="section-title">Wählen Sie Ihren Plan.</h2>
-            {% set can_choose_plan = session.get('user_logged_in') and not session.get('staff_id') %}
+            <div class="container">
+                <h2 class="section-title">Faire Preise ohne Kompromisse</h2>
+                <p style="margin-bottom: 3rem; color: #64748b; font-size: 1.1rem;">Keine Provision pro Gast. Keine versteckten Kosten. Monatlich kündbar.</p>
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    
+                    <div class="card pricing-card">
+                        <div class="tier-name">Einfach</div>
+                        <div class="tier-price">19€<span>/Monat</span></div>
+                        <ul class="tier-features">
+                            <li><i class="fas fa-check"></i> Kalender & Tischplan</li>
+                            <li><i class="fas fa-check"></i> Buchungs-Widget & QR-Code</li>
+                            <li><i class="fas fa-check"></i> Unbegrenzte Reservierungen</li>
+                            <li><i class="fas fa-check"></i> E-Mail Bestätigungen</li>
+                            <li><i class="fas fa-check"></i> 3 Benutzer</li>
+                        </ul>
+                        <a href="/trial-signup?plan=einfach" class="btn btn-outline" style="width: 100%; justify-content: center; margin-top: auto;">30 Tage kostenlos testen</a>
+                    </div>
+                    
+                    <div class="card pricing-card popular">
+                        <div class="popular-badge">Am beliebtesten</div>
+                        <div class="tier-name">Automatisch</div>
+                        <div class="tier-price">39€<span>/Monat</span></div>
+                        <ul class="tier-features">
+                            <li><i class="fas fa-check"></i> <strong>Alles aus Einfach, plus:</strong></li>
+                            <li><i class="fas fa-check"></i> KI E-Mail-Autopilot</li>
+                            <li><i class="fas fa-check"></i> Autom. Änderungen & Absagen</li>
+                            <li><i class="fas fa-check"></i> Intelligente Warteliste</li>
+                            <li><i class="fas fa-check"></i> Gast-Selbstverwaltung</li>
+                        </ul>
+                        <a href="/trial-signup?plan=automatisch" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: auto;">30 Tage kostenlos testen</a>
+                    </div>
+                    
+                    <div class="card pricing-card">
+                        <div class="tier-name">Komplett</div>
+                        <div class="tier-price">69€<span>/Monat</span></div>
+                        <ul class="tier-features">
+                            <li><i class="fas fa-check"></i> <strong>Alles aus Automatisch, plus:</strong></li>
+                            <li><i class="fas fa-check"></i> Lokaler Weiterbetrieb (Offline)</li>
+                            <li><i class="fas fa-check"></i> Verschlüsselte Backups</li>
+                            <li><i class="fas fa-check"></i> Benutzerrollen & Rechte</li>
+                            <li><i class="fas fa-check"></i> Bevorzugter Support (auch am WE)</li>
+                        </ul>
+                        <a href="/trial-signup?plan=komplett" class="btn btn-outline" style="width: 100%; justify-content: center; margin-top: auto;">30 Tage kostenlos testen</a>
+                    </div>
 
-            <div class="price-grid">
-                <div class="price-card">
-                    <h3>Plus</h3>
-                    <div class="price-tag">29€<span>/monat</span></div>
-                    <ul class="price-list">
-                        <li>50 KI-E-Mails / Monat</li>
-                        <li>KI-Reservierung</li>
-                        <li>Buchungslink inklusive</li>
-                        <li>E-Mail Support</li>
-                    </ul>
-                    <a href="{{ url_for('subscribe', plan_id='plus') if can_choose_plan else url_for('start_trial', start='paid', plan='plus') }}" class="btn btn-secondary" style="width: 100%;">{{ 'Plan wählen' if can_choose_plan else 'Sofort starten' }}</a>
                 </div>
-                <div class="price-card featured">
-                    <h3>Pro</h3>
-                    <div class="price-tag">79€<span>/monat</span></div>
-                    <ul class="price-list">
-                        <li>1000 KI-E-Mails / Monat</li>
-                        <li>KI-Stornierungserkennung</li>
-                        <li>Priorisierter Support</li>
-                        <li>Erweiterte Statistiken</li>
-                    </ul>
-                    <a href="{{ url_for('subscribe', plan_id='pro') if can_choose_plan else url_for('start_trial', start='paid', plan='pro') }}" class="btn btn-primary" style="width: 100%;">{{ 'Plan wählen' if can_choose_plan else 'Sofort starten' }}</a>
+                
+                <div style="margin-top: 3rem; background: var(--bg-alt); padding: 2rem; border-radius: 12px; display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;">
+                    <div style="text-align: center;"><i class="fas fa-pause-circle" style="color: var(--primary); font-size: 1.5rem; margin-bottom: 0.5rem;"></i><br><strong>Saisonpause</strong><br><span style="color: #64748b; font-size: 0.9rem;">Nur 5€/Monat in der Schließzeit</span></div>
+                    <div style="text-align: center;"><i class="fas fa-store" style="color: var(--primary); font-size: 1.5rem; margin-bottom: 0.5rem;"></i><br><strong>Multi-Standort</strong><br><span style="color: #64748b; font-size: 0.9rem;">+49€ für jedes weitere Restaurant</span></div>
+                    <div style="text-align: center;"><i class="fas fa-percent" style="color: var(--primary); font-size: 1.5rem; margin-bottom: 0.5rem;"></i><br><strong>Jahreszahlung</strong><br><span style="color: #64748b; font-size: 0.9rem;">2 Monate geschenkt</span></div>
                 </div>
-                <div class="price-card">
-                    <h3>Ultra</h3>
-                    <div class="price-tag">149€<span>/monat</span></div>
-                    <ul class="price-list">
-                        <li>Unbegrenzte KI-E-Mails</li>
-                        <li>Fair-Use-Policy</li>
-                        <li>Persönlicher Onboarding-Call</li>
-                        <li>Priorisierter persönlicher Support</li>
-                    </ul>
-                    <a href="{{ url_for('subscribe', plan_id='ultra') if can_choose_plan else url_for('start_trial', start='paid', plan='ultra') }}" class="btn btn-secondary" style="width: 100%;">{{ 'Plan wählen' if can_choose_plan else 'Sofort starten' }}</a>
-                </div>
-            </div>
-
-            <!-- Pricing Trust Footer -->
-            <div style="margin-top: 4.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; text-align: center;">
-                <div style="display: flex; align-items: center; gap: 1.5rem; color: var(--text-dim); font-size: 0.9rem; justify-content: center; flex-wrap: wrap;">
-                    <span>💳 Sichere Zahlung via <strong>Stripe</strong></span>
-                    <span>&bull;</span>
-                    <span>⚡ Sofortiger Zugang nach Kauf</span>
-                    <span>&bull;</span>
-                    <span>🔒 Haupt-PC als lokales Mini-Rechenzentrum</span>
-                </div>
-                <p style="color: var(--text-dim); font-size: 0.8rem; max-width: 720px; line-height: 1.6; margin: 0 auto;">Alle Preise zzgl. gesetzlicher USt. Der eingerichtete Haupt-PC arbeitet wie ein kleines lokales Rechenzentrum: Reservierungs-, E-Mail- und Betriebsdaten werden dort beziehungsweise im privaten lokalen Netzwerk gespeichert und verarbeitet. Abonnementzahlungen verarbeitet Stripe getrennt davon.</p>
             </div>
         </section>
+
 
         <footer>
             <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 0.75rem;">
